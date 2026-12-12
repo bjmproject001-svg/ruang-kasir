@@ -101,7 +101,7 @@ export default function Home() {
     const slug = businessName.toLowerCase().trim()
       .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
-    const { error: rpcError } = await supabase.rpc("create_business", {
+    const { error: rpcError } = await (supabase.rpc as any)("create_business", {
       p_business_name: businessName.trim(),
       p_business_slug: slug,
       p_branch_name: branchName.trim(),
