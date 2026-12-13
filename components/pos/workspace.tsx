@@ -56,6 +56,7 @@ import {
 import OperationsPage, { type OperationsPageKey } from "@/components/pos/operations";
 import WorkspaceEffects from "@/components/animations/workspace-effects";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type SupabaseClient = ReturnType<typeof createClient>;
 type PageKey =
@@ -1363,15 +1364,73 @@ function DashboardPage({
   onNavigate: (page: PageKey) => void;
   onOpenSale: (sale: PosSale) => void;
 }) {
+  const dashboardRoot = useRef<HTMLDivElement>(null);
   const metrics = [
-    { label: "Penjualan hari ini", value: money(dashboard.summary.today_sales), icon: CreditCard, tone: "blue" },
-    { label: "Transaksi hari ini", value: dashboard.summary.today_transactions.toLocaleString("id-ID"), icon: FileText, tone: "violet" },
-    { label: "Produk aktif", value: dashboard.summary.product_count.toLocaleString("id-ID"), icon: Package, tone: "green" },
-    { label: "Stok menipis", value: dashboard.summary.low_stock_count.toLocaleString("id-ID"), icon: AlertTriangle, tone: "orange" },
+    { label: "Penjualan hari ini", count: Number(dashboard.summary.today_sales) || 0, kind: "currency", value: money(dashboard.summary.today_sales), icon: CreditCard, tone: "blue" },
+    { label: "Transaksi hari ini", count: dashboard.summary.today_transactions, kind: "number", value: dashboard.summary.today_transactions.toLocaleString("id-ID"), icon: FileText, tone: "violet" },
+    { label: "Produk aktif", count: dashboard.summary.product_count, kind: "number", value: dashboard.summary.product_count.toLocaleString("id-ID"), icon: Package, tone: "green" },
+    { label: "Stok menipis", count: dashboard.summary.low_stock_count, kind: "number", value: dashboard.summary.low_stock_count.toLocaleString("id-ID"), icon: AlertTriangle, tone: "orange" },
   ];
 
+  useEffect(() => {
+    const root = dashboardRoot.current;
+    if (!root) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ctx = gsap.context(() => {
+      // Master timeline: sidebar, topbar, KPI cards, then dashboard headings.
+      const navItems = gsap.utils.toArray<HTMLElement>(".pos-nav-item");
+      const topbarItems = gsap.utils.toArray<HTMLElement>(".pos-page-title, .pos-branch-select, .pos-theme-toggle, .pos-profile-trigger");
+      const cards = gsap.utils.toArray<HTMLElement>(".pos-metric-card");
+      const headings = gsap.utils.toArray<HTMLElement>(".pos-welcome, .pos-tech-callouts, .pos-revenue-strip");
+      if (reduced) {
+        gsap.set([...navItems, ...topbarItems, ...cards, ...headings], { clearProps: "all" });
+      } else {
+        const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
+        intro.from(navItems, { x: -14, autoAlpha: 0, duration: .32, stagger: .04 }, 0)
+          .from(topbarItems, { y: -10, autoAlpha: 0, duration: .35, stagger: .055 }, .08)
+          .from(cards, { y: 22, scale: .96, autoAlpha: 0, duration: .48, stagger: .1 }, .2)
+          .from(headings, { y: 12, autoAlpha: 0, duration: .38, stagger: .07 }, .3);
+
+        // Count actual Supabase values while preserving Indonesian formatting.
+        root.querySelectorAll<HTMLElement>("[data-count-value]").forEach((node) => {
+          const target = Number(node.dataset.countValue || 0);
+          const counter = { value: 0 };
+          gsap.to(counter, {
+            value: target, duration: 1.2, delay: .35, ease: "power2.out", snap: { value: 1 },
+            onUpdate: () => {
+              node.textContent = node.dataset.countKind === "currency"
+                ? money(Math.round(counter.value))
+                : Math.round(counter.value).toLocaleString("id-ID");
+            },
+          });
+        });
+      }
+
+      // Scroll reveals: chart panels, mobile workflow, products and transaction rows.
+      if (!reduced) {
+        gsap.utils.toArray<HTMLElement>(".pos-chart-panel, .pos-mobile-work, .pos-dashboard-bottom .pos-panel").forEach((section) => {
+          gsap.from(section, { y: 20, autoAlpha: 0, duration: .55, ease: "power2.out", scrollTrigger: { trigger: section, start: "top 92%", once: true } });
+        });
+        gsap.from(".pos-top-products li", { x: 16, autoAlpha: 0, duration: .38, stagger: .07, ease: "power2.out", scrollTrigger: { trigger: ".pos-top-products", start: "top 92%", once: true } });
+        gsap.from(".pos-dashboard-bottom tbody tr", { y: 10, autoAlpha: 0, duration: .32, stagger: .035, ease: "power2.out", scrollTrigger: { trigger: ".pos-dashboard-bottom tbody", start: "top 92%", once: true } });
+        gsap.from(".pos-chart-track i", { scaleY: 0, transformOrigin: "50% 100%", duration: .9, stagger: .075, ease: "power2.out", scrollTrigger: { trigger: ".pos-chart-grid", start: "top 90%", once: true } });
+      }
+
+      // Hover micro-interactions animate transforms only.
+      if (!reduced) {
+        root.querySelectorAll<HTMLElement>(".pos-metric-card, .pos-primary-button, .pos-secondary-button, .pos-nav-item, .pos-top-products li, .pos-table tbody tr").forEach((node) => {
+          const lift = gsap.quickTo(node, "y", { duration: .22, ease: "power2.out" });
+          node.addEventListener("pointerenter", () => lift(node.matches(".pos-metric-card") ? -4 : node.matches(".pos-top-products li") ? -2 : 0));
+          node.addEventListener("pointerleave", () => lift(0));
+        });
+      }
+    }, root);
+    return () => ctx.revert();
+  }, [dashboard]);
+
   return (
-    <div className="pos-page-stack">
+    <div className="pos-page-stack pos-dashboard-root" ref={dashboardRoot}>
       <div className="pos-welcome">
         <div>
           <p>Ringkasan operasional · {branchName}</p>
@@ -1391,7 +1450,7 @@ function DashboardPage({
           <article className="pos-metric-card" key={label}>
             <span className={`pos-metric-icon ${tone}`}><Icon size={19} /></span>
             <small>{label}</small>
-            <strong>{value}</strong>
+            <strong className="pos-kpi-value" data-count-value={count} data-count-kind={kind}>{value}</strong>
           </article>
         ))}
       </div>
