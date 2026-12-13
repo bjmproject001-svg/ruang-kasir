@@ -169,7 +169,10 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
         <header className="pos-operation-heading"><div><h2>Absensi hari ini</h2><p>{userEmail || "Pegawai"} · Foto selfie dan lokasi perangkat dicatat saat masuk.</p></div><CheckCircle2 size={20}/></header>
         {today ? <div className="pos-operation-summary"><span>Masuk<strong>{formatDateTime(today.check_in_at)}</strong></span><span>Pulang<strong>{today.check_out_at ? formatDateTime(today.check_out_at) : "Belum absen pulang"}</strong></span></div> : <form className="pos-form" onSubmit={checkIn}>
           <label>Foto selfie<input type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} required /></label>
-          {photoPreview && <img src={photoPreview} alt="Pratinjau foto selfie" style={{ width: 112, height: 112, objectFit: "cover", borderRadius: 12 }} />}
+          {photoPreview && <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoPreview} alt="Pratinjau foto selfie" style={{ width: 112, height: 112, objectFit: "cover", borderRadius: 12 }} />
+          </>}
           <p className="pos-form-hint">GPS wajib diambil agar lokasi kehadiran tercatat.</p>
           <label>Catatan / nama (opsional)<input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Contoh: Budi - masuk shift pagi"/></label>
           <div className="pos-operation-actions"><button type="button" className="pos-secondary-button" onClick={locate}><MapPin size={15}/> Ambil lokasi GPS</button><span className="pos-form-hint">{latitude !== null ? latitude.toFixed(5) + ", " + longitude?.toFixed(5) : "Lokasi belum diambil"}</span></div>
@@ -190,7 +193,10 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     </div>
     <section className="pos-panel pos-operation-section">
       <header className="pos-operation-heading"><div><h2>{canManage ? "Rekap absensi pegawai" : "Riwayat absensi saya"}</h2><p>Riwayat masuk dan pulang.</p></div></header>
-      {records.length ? <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th>{canManage && <th>Pegawai</th>}<th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Lokasi</th>{canManage && <th>Foto</th>}</tr></thead><tbody>{records.map((row) => <tr key={row.id}><td>{row.attendance_date}</td>{canManage && <td>{employeeNames[row.user_id] ?? row.user_id.slice(0,8)}</td>}<td>{formatDateTime(row.check_in_at)}</td><td>{row.check_out_at ? formatDateTime(row.check_out_at) : "—"}</td><td>{row.note || "—"}</td><td>{row.latitude !== null ? row.latitude + ", " + row.longitude : "—"}</td>{canManage && <td>{row.photo_url ? <a href={row.photo_url} target="_blank" rel="noreferrer"><img src={row.photo_url} alt="Selfie absensi" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8 }} /></a> : "—"}</td>}</tr>)}</tbody></table></div> : <p className="pos-empty-inline">Belum ada catatan absensi.</p>}
+      {records.length ? <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th>{canManage && <th>Pegawai</th>}<th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Lokasi</th>{canManage && <th>Foto</th>}</tr></thead><tbody>{records.map((row) => <tr key={row.id}><td>{row.attendance_date}</td>{canManage && <td>{employeeNames[row.user_id] ?? row.user_id.slice(0,8)}</td>}<td>{formatDateTime(row.check_in_at)}</td><td>{row.check_out_at ? formatDateTime(row.check_out_at) : "—"}</td><td>{row.note || "—"}</td><td>{row.latitude !== null ? row.latitude + ", " + row.longitude : "—"}</td>{canManage && <td>{row.photo_url ? <a href={row.photo_url} target="_blank" rel="noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={row.photo_url} alt="Selfie absensi" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8 }} />
+          </a> : "—"}</td>}</tr>)}</tbody></table></div> : <p className="pos-empty-inline">Belum ada catatan absensi.</p>}
     </section>
     <section className="pos-panel pos-operation-section">
       <header className="pos-operation-heading"><div><h2>{canManage ? "Pengajuan izin pegawai" : "Riwayat izin saya"}</h2><p>Persetujuan izin dan cuti.</p></div></header>
