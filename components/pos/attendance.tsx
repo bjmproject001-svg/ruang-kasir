@@ -112,12 +112,14 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     const result = await supabase.from("attendance_records").insert({
       business_id: businessId, branch_id: branchId, user_id: userId, note: note.trim(),
       photo_path: path, latitude, longitude,
-    });
+    }).select("id").single();
     if (result.error) {
       await supabase.storage.from("ruang-kasir-attendance").remove([path]);
       setBusy(false); setError(result.error.message); return;
     }
     setPhoto(null); setNote(""); setLatitude(null); setLongitude(null); setMessage("Absensi masuk berhasil disimpan."); setBusy(false);
+    const notification = await supabase.functions.invoke("attendance-owner-notify", { body: { event_type: "attendance_check_in", record_id: result.data.id } });
+    if (notification.error || notification.data?.error) setMessage("Absensi tersimpan, tetapi notifikasi Owner belum terkirim: " + (notification.data?.error ?? notification.error?.message ?? "Periksa konfigurasi email."));
     await load();
   }
 
@@ -128,7 +130,12 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
       .eq("id", today.id).eq("user_id", userId).is("check_out_at", null);
     setBusy(false);
     if (result.error) setError(result.error.message);
-    else { setMessage("Absensi pulang berhasil dicatat."); await load(); }
+    else {
+      setMessage("Absensi pulang berhasil dicatat.");
+      const notification = await supabase.functions.invoke("attendance-owner-notify", { body: { event_type: "attendance_check_out", record_id: today.id } });
+      if (notification.error || notification.data?.error) setMessage("Absensi pulang tersimpan, tetapi notifikasi Owner belum terkirim: " + (notification.data?.error ?? notification.error?.message ?? "Periksa konfigurasi email."));
+      await load();
+    }
   }
 
   async function requestLeave(event: FormEvent<HTMLFormElement>) {
@@ -138,10 +145,15 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     setBusy(true); setError(""); setMessage("");
     const result = await supabase.from("leave_requests").insert({
       business_id: businessId, user_id: userId, start_date: startDate, end_date: endDate, reason: reason.trim(),
-    });
+    }).select("id").single();
     setBusy(false);
     if (result.error) setError(result.error.message);
-    else { setReason(""); setMessage("Pengajuan izin berhasil dikirim."); await load(); }
+    else {
+      setReason(""); setMessage("Pengajuan izin berhasil dikirim.");
+      const notification = await supabase.functions.invoke("attendance-owner-notify", { body: { event_type: "leave_requested", record_id: result.data.id } });
+      if (notification.error || notification.data?.error) setMessage("Pengajuan izin tersimpan, tetapi notifikasi Owner belum terkirim: " + (notification.data?.error ?? notification.error?.message ?? "Periksa konfigurasi email."));
+      await load();
+    }
   }
 
   async function cancelLeave(id: string) {
@@ -162,7 +174,12 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     }).eq("id", id).eq("status", "pending");
     setBusy(false);
     if (result.error) setError(result.error.message);
-    else { setMessage("Status pengajuan izin diperbarui."); await load(); }
+    else {
+      setMessage("Status pengajuan izin diperbarui.");
+      const notification = await supabase.functions.invoke("attendance-owner-notify", { body: { event_type: "leave_reviewed", record_id: id } });
+      if (notification.error || notification.data?.error) setMessage("Status izin tersimpan, tetapi email pemberitahuan ke staf belum terkirim: " + (notification.data?.error ?? notification.error?.message ?? "Periksa konfigurasi email."));
+      await load();
+    }
   }
 
   const duration = (from: string, to: string) => Math.floor((new Date(to + "T00:00:00").getTime() - new Date(from + "T00:00:00").getTime()) / 86400000) + 1;
