@@ -383,7 +383,7 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
       });
       if (error) setError(error.message);
       else if (!data.session) setNotice("Pendaftaran berhasil. Buka email untuk mengonfirmasi akun sebelum masuk.");
-      else setNotice("Pendaftaran berhasil. Menyiapkan Ruang Kasir…");
+      else setNotice("Pendaftaran berhasil. Menyiapkan BJM POJECT…");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) setError(error.message);
