@@ -15,7 +15,7 @@ type LeaveRow = {
   id: string; user_id: string; start_date: string; end_date: string;
   reason: string; status: string; review_note: string; created_at: string;
 };
-type EmployeeRow = { user_id: string; email: string };
+type EmployeeRow = { user_id: string; email: string; display_name: string };
 
 export default function AttendancePage({ supabase, businessId, branchId, canManage }: {
   supabase: Client; businessId: string; branchId: string; canManage: boolean;
@@ -56,7 +56,7 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     if (canManage) {
       const { data: directory, error: directoryError } = await supabase.rpc("pos_attendance_employee_directory", { p_business_id: businessId });
       if (directoryError) throw directoryError;
-      names = Object.fromEntries(((directory ?? []) as EmployeeRow[]).map((employee) => [employee.user_id, employee.email || employee.user_id.slice(0, 8)]));
+      names = Object.fromEntries(((directory ?? []) as EmployeeRow[]).map((employee) => [employee.user_id, employee.display_name ? `${employee.display_name} (${employee.email})` : employee.email || employee.user_id.slice(0, 8)]));
     } else {
       names[id] = auth.user?.email ?? id.slice(0, 8);
     }
