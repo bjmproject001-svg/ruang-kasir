@@ -129,7 +129,7 @@ export default function Home() {
           "Akun berhasil didaftarkan. Periksa email untuk konfirmasi, lalu masuk."
         );
       } else {
-        setNotice("Pendaftaran berhasil. Menyiapkan Ruang Kasir…");
+        setNotice("Pendaftaran berhasil. Menyiapkan BJM POJECT…");
       }
     } else {
       const { error: authError } = await supabase.auth.signInWithPassword({
@@ -421,14 +421,14 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
             <div><span className="feature-icon"><ShieldCheck size={18} /></span><span><b>Akses berbasis peran</b><small>Owner, manager, kasir, dan gudang.</small></span></div>
           </div>
         </div>
-        <div className="intro-footer">RUANG KASIR <span>•</span> BETA</div>
+        <div className="intro-footer">BJM POJECT <span>•</span> SISTEM KASIR</div>
       </section>
       <section className="auth-panel"><div className="auth-card">
         <div className="mobile-brand"><Brand /></div>
-        <div className="auth-nav"><span>RUANG KASIR</span><span>POS MANAGEMENT</span></div>
+        <div className="auth-nav"><span>BJM POJECT</span><span>POINT OF SALE</span></div>
         <span className="eyebrow">{forgot ? "PEMULIHAN AKUN" : mode === "login" ? "SELAMAT DATANG KEMBALI" : "MULAI SEKARANG"}</span>
         <h2>{forgot ? "Lupa kata sandi?" : mode === "login" ? "Masuk ke akun" : "Buat akun baru"}</h2>
-        <p className="muted">{forgot ? "Kami akan mengirim tautan untuk mengatur ulang kata sandi." : mode === "login" ? "Masukkan email dan kata sandi untuk melanjutkan." : "Lengkapi data berikut untuk membuat akun Ruang Kasir."}</p>
+        <p className="muted">{forgot ? "Kami akan mengirim tautan untuk mengatur ulang kata sandi." : mode === "login" ? "Masukkan email dan kata sandi untuk melanjutkan." : "Lengkapi data berikut untuk membuat akun BJM POJECT."}</p>
         <form className="form auth-form" onSubmit={submit}>
           {mode === "signup" && !forgot && <><label>Nama lengkap</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu" autoComplete="name" required /></>}
           <label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required />
