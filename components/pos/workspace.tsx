@@ -1378,6 +1378,7 @@ function DashboardPage({
     gsap.registerPlugin(ScrollTrigger);
     const scope = root.closest(".pos-app") ?? root;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hoverCleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
       // Master timeline: sidebar, topbar, KPI cards, then dashboard headings.
       const navItems = gsap.utils.toArray<HTMLElement>(".pos-nav-item");
@@ -1422,12 +1423,15 @@ function DashboardPage({
       if (!reduced) {
         scope.querySelectorAll<HTMLElement>(".pos-metric-card, .pos-primary-button, .pos-secondary-button, .pos-nav-item, .pos-top-products li, .pos-table tbody tr").forEach((node) => {
           const lift = gsap.quickTo(node, "y", { duration: .22, ease: "power2.out" });
-          node.addEventListener("pointerenter", () => lift(node.matches(".pos-metric-card") ? -4 : node.matches(".pos-top-products li") ? -2 : 0));
-          node.addEventListener("pointerleave", () => lift(0));
+          const enter = () => lift(node.matches(".pos-metric-card") ? -4 : node.matches(".pos-top-products li") ? -2 : 0);
+          const leave = () => lift(0);
+          node.addEventListener("pointerenter", enter);
+          node.addEventListener("pointerleave", leave);
+          hoverCleanups.push(() => { node.removeEventListener("pointerenter", enter); node.removeEventListener("pointerleave", leave); });
         });
       }
     }, scope);
-    return () => ctx.revert();
+    return () => { hoverCleanups.forEach((cleanup) => cleanup()); ctx.revert(); };
   }, [dashboard]);
 
   return (
