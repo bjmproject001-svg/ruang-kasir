@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff, ShieldCheck, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -66,7 +67,7 @@ export default function ResetPasswordPage() {
         </form>
         {error && <div className="alert error" role="alert">{error}</div>}
         {notice && <div className="alert success" role="status">{notice}</div>}
-        <a className="text-button" href="/">Kembali ke halaman masuk</a>
+        <Link className="text-button" href="/">Kembali ke halaman masuk</Link>
         <div className="secure-note"><ShieldCheck size={15} /> Akun kamu dilindungi dengan koneksi aman.</div>
       </section>
     </main>
