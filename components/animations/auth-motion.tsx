@@ -92,7 +92,7 @@ export function AnimatedIntroHeading() {
     <h1 aria-label={lines.join(" ")}>
       {lines.map((line, lineIndex) => (
         <span className="auth-heading-line" key={line}>
-          {line.split(" ").map((word, wordIndex) => (
+          {line.split(" ").map((word) => (
             <span className="auth-word-mask" key={word}>
               <span data-auth-word>{word}</span>
             </span>
