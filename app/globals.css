@@ -597,3 +597,130 @@
   .auth-word-mask{overflow:visible}
   .auth-word-mask [data-auth-word]{transform:none!important;opacity:1!important}
 }
+
+
+/* RUANG KASIR — production dark/orange visual system inspired by the supplied prototype.
+   Applied to the live Supabase workspace; no sample transactions or demo credentials. */
+.pos-app{
+  --pos-ink:#f4f4f5;--pos-muted:#a3a3ab;--pos-line:#303036;--pos-blue:#ff5a1f;
+  --pos-surface:#121214;--pos-card:#1a1a1d;--pos-card-2:#232327;
+  position:relative;isolation:isolate;overflow:hidden;min-height:100vh;
+  background:#0a0a0b;color:var(--pos-ink);
+}
+.pos-app::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.2;
+  background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+  background-size:42px 42px;transform:translate3d(0,0,0);
+}
+.pos-app::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;right:-240px;top:-280px;width:650px;height:650px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,90,31,.12),transparent 68%);
+}
+.rk-cursor-glow{
+  position:fixed;left:0;top:0;width:380px;height:380px;margin:-190px 0 0 -190px;
+  border-radius:50%;pointer-events:none;z-index:1;opacity:.5;
+  background:radial-gradient(circle,rgba(255,90,31,.11),rgba(255,90,31,.035) 34%,transparent 70%);
+  will-change:transform;
+}
+.pos-sidebar{background:#111113;color:#f4f4f5;border-right:1px solid #29292e;box-shadow:12px 0 40px #0003}
+.pos-brand{color:#f7f7f8}
+.pos-brand>span:last-of-type>span{color:#ff875b}
+.pos-brand-mark{background:#ff5a1f;color:#160800;box-shadow:0 8px 24px #ff5a1f35}
+.pos-business-switcher{background:#1a1a1d;border-color:#303036}
+.pos-business-switcher small,.pos-nav>p{color:#85858e}
+.pos-business-switcher strong{color:#fff}
+.pos-business-switcher>span{color:#ff9b75}
+.pos-nav-item{color:#a3a3ab}
+.pos-nav-item:hover{background:#232327;color:#fff}
+.pos-nav-item.active{color:#ff895e;background:rgba(255,90,31,.14);box-shadow:inset 3px 0 #ff5a1f}
+.pos-user-chip{border-color:#303036}
+.pos-avatar{background:#342017;color:#ff9b75}
+.pos-user-detail strong{color:#eee}
+.pos-signout{color:#b8b8c0}
+.pos-signout:hover{background:#2a1b17;color:#ff9870}
+.pos-version{color:#777780}
+.pos-main{position:relative;z-index:2;background:transparent}
+.pos-topbar{background:rgba(10,10,11,.84);border-color:#2b2b30;color:#f4f4f5;backdrop-filter:blur(18px)}
+.pos-page-title small{color:#85858e}
+.pos-page-title h1{color:#f4f4f5}
+.pos-branch-select,.pos-profile-trigger,.pos-icon-button{background:#19191c;border-color:#34343a;color:#d2d2d7}
+.pos-branch-select select{background:transparent;color:#f4f4f5}
+.pos-branch-select option{background:#1a1a1d;color:#fff}
+.pos-profile-menu{background:#1a1a1d;border-color:#35353b;box-shadow:0 18px 45px #0008}
+.pos-profile-summary{border-color:#35353b}
+.pos-profile-summary strong,.pos-profile-menu>button{color:#eee}
+.pos-profile-summary small{color:#a3a3ab}
+.pos-profile-menu>button:hover{background:#29292e}
+.pos-content{position:relative;z-index:2}
+.pos-panel,.pos-cart-panel,.pos-product-card,.pos-category-row,.pos-operation-card,.pos-report-summary,
+.pos-operations .pos-panel,.pos-operations .pos-operation-summary{
+  background:#151518;border-color:#303036;color:#f4f4f5;box-shadow:0 12px 35px #0003;
+}
+.pos-panel-heading h3,.pos-panel h2,.pos-panel h3,.pos-product-card h3,.pos-category-name strong{color:#f4f4f5}
+.pos-panel-heading small,.pos-panel p,.pos-product-card small,.pos-category-name small{color:#a3a3ab}
+.pos-table{color:#e7e7ea}
+.pos-table th{color:#a3a3ab;border-color:#34343a}
+.pos-table td{border-color:#2d2d33}
+.pos-table tbody tr:hover td{background:#222226}
+.pos-table-link{color:#ff8a5e}
+.pos-primary-button{background:#ff5a1f;border-color:#ff5a1f;color:#160800;box-shadow:0 7px 20px #ff5a1f24}
+.pos-primary-button:hover{background:#e8480c;border-color:#e8480c}
+.pos-secondary-button,.pos-icon-button{background:#222226;border-color:#38383f;color:#e7e7ea}
+.pos-secondary-button:hover,.pos-icon-button:hover{background:#2b2b31;border-color:#55555e;color:#fff}
+.pos-form input,.pos-form select,.pos-form textarea,.pos-inline-form input,.pos-inline-form select,
+.pos-search input,.pos-filter,.pos-date-filter input,.pos-cart-fields input,.pos-payment-select input,
+.pos-payment-select select,.pos-tax-form input{
+  background:#202024;border-color:#393940;color:#f4f4f5;
+}
+.pos-form input::placeholder,.pos-search input::placeholder{color:#777780}
+.pos-form label,.pos-inline-form label,.pos-cart-fields label,.pos-payment-select{color:#c6c6cc}
+.pos-form-hint,.pos-empty-inline,.pos-cart-empty{color:#a3a3ab}
+.pos-search{background:#202024;border-color:#393940;color:#a3a3ab}
+.pos-catalog-card{background:#17171a;border-color:#303036;color:#f4f4f5;box-shadow:0 8px 24px #0003}
+.pos-catalog-card:hover{border-color:#ff5a1f;box-shadow:0 12px 28px #ff5a1f18}
+.pos-catalog-card strong{color:#f4f4f5}
+.pos-catalog-card small{color:#a3a3ab}
+.pos-catalog-card>span:not(.pos-product-image-placeholder){color:#ff946b}
+.pos-product-image-placeholder{background:#242429;color:#ff946b}
+.pos-cart-heading{border-color:#34343a}
+.pos-cart-heading h2{color:#f4f4f5}
+.pos-cart-line{border-color:#34343a}
+.pos-cart-product strong,.pos-cart-line-total{color:#f4f4f5}
+.pos-cart-product small{color:#a3a3ab}
+.pos-quantity-control{background:#252529;border-color:#3a3a40;color:#fff}
+.pos-quantity-control button{color:#ff956d}
+.pos-cart-totals{border-color:#34343a}
+.pos-cart-totals>div{color:#bcbcc3}
+.pos-cart-totals .grand-total{color:#fff;border-color:#3b3b42}
+.pos-cart-totals .grand-total strong{color:#ff8b5f}
+.pos-change{background:#1b2c22;color:#76d89d}
+.pos-warning-banner{background:#352716;border-color:#6b4a20;color:#ffd18b}
+.pos-stock-pill{background:#193324;color:#75d99d}
+.pos-stock-pill.low,.low-text{background:#3a2418;color:#ffad83}
+.pos-notice.success{background:#183124;border-color:#27563a;color:#9ce7b8}
+.pos-notice.error{background:#3a1d1d;border-color:#6b3030;color:#ffaaaa}
+.pos-report-heading{color:#f4f4f5;border-color:#ff5a1f}
+.pos-report-heading>span{color:#ff8b5f}
+.pos-operation-summary span{color:#a3a3ab}
+.pos-operation-summary strong{color:#f4f4f5}
+.pos-permission-list{background:#19191c;border-color:#38383f}
+.pos-permission-list legend{color:#d2d2d7}
+.pos-permission-list label{background:#222226;border-color:#38383f;color:#d2d2d7}
+.pos-audit-details{background:#202024;color:#ddd}
+.pos-thermal-receipt{box-shadow:0 18px 45px #0007}
+.pos-sidebar-scrim{background:#000b}
+.pos-loading{color:#b5b5bd}
+.pos-spinner{border-color:#3a3a40;border-top-color:#ff5a1f}
+.pos-operations .pos-form input[type="file"]{color:#c6c6cc}
+.pos-operations .pos-form input[type="file"]::file-selector-button{background:#303036;color:#fff;border:0;border-radius:8px;padding:8px 12px;margin-right:10px}
+.pos-app .pos-page-stack>[data-reveal]{will-change:transform,opacity}
+@media(max-width:860px){
+  .rk-cursor-glow{display:none}
+  .pos-sidebar{background:#111113;border-right:1px solid #34343a}
+  .pos-topbar{background:rgba(10,10,11,.94)}
+}
+@media(prefers-reduced-motion:reduce){
+  .rk-cursor-glow{display:none!important}
+  .pos-app::before{transform:none!important}
+  .pos-app *{scroll-behavior:auto!important;transition:none!important}
+}
