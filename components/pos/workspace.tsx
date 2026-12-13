@@ -1447,7 +1447,7 @@ function DashboardPage({
         <span><i /> Thermal 58/80 mm</span>
       </div>
       <div className="pos-metrics-grid">
-        {metrics.map(({ label, value, icon: Icon, tone }) => (
+        {metrics.map(({ label, value, count, kind, icon: Icon, tone }) => (
           <article className="pos-metric-card" key={label}>
             <span className={`pos-metric-icon ${tone}`}><Icon size={19} /></span>
             <small>{label}</small>
