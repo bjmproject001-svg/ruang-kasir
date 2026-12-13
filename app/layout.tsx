@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ruang Kasir",
-  description: "Sistem kasir modern untuk berbagai jenis usaha."
+  title: "BJM POJECT | Sistem Kasir",
+  description: "BJM POJECT — sistem kasir terpadu untuk mengelola penjualan, stok, dan operasional usaha."
 };
 
 export const viewport: Viewport = {
