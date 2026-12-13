@@ -50,6 +50,7 @@ import {
   type PosSaleItem,
 } from "@/lib/supabase/pos-types";
 import OperationsPage, { type OperationsPageKey } from "@/components/pos/operations";
+import WorkspaceEffects from "@/components/animations/workspace-effects";
 
 type SupabaseClient = ReturnType<typeof createClient>;
 type PageKey =
@@ -849,6 +850,7 @@ export default function Workspace({
 
   return (
     <div className="pos-app">
+      <WorkspaceEffects />
       {mobileMenuOpen && (
         <button
           className="pos-sidebar-scrim"
