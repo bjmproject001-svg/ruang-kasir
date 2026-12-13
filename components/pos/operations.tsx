@@ -870,6 +870,8 @@ export default function OperationsPage({
       {pageAllowed && notice && <div className="pos-notice success" role="status"><ShieldCheck size={17} /><span>{notice}</span></div>}
       {!pageAllowed ? null : loading ? (
         <div className="pos-empty" aria-live="polite"><RefreshCw size={25} className="pos-spin" /><h2>Memuat data</h2><p>Mengambil informasi bisnis dari Supabase…</p></div>
+      ) : page === "attendance" ? (
+        <AttendancePage supabase={supabase} businessId={businessId} branchId={branchId} canManage={can("manage_attendance")} />
       ) : page === "employees" ? (
         <EmployeesView
           employees={employees}
