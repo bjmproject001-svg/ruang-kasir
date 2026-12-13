@@ -350,3 +350,53 @@
   .primary-button{background:#090909;border-radius:999px}
   .primary-button:hover{background:#292929}
 }
+
+/* BJM POJECT auth refresh — reference-inspired mobile curved header */
+@media(max-width:760px){
+  .auth-panel{
+    position:relative;isolation:isolate;display:block;min-height:100svh;
+    overflow:hidden;padding:0 22px 34px;background:#fff;
+  }
+  .auth-panel::before{
+    content:"";position:absolute;z-index:-1;left:-24%;top:-2px;width:148%;height:270px;
+    background:#080808;border-radius:0 0 50% 50% / 0 0 18% 18%;
+  }
+  .auth-card{width:min(100%,410px);margin:0 auto;padding-top:30px;position:relative}
+  .mobile-brand{display:flex;justify-content:center;margin:0 0 116px}
+  .mobile-brand .brand{color:#fff;font-size:22px}
+  .mobile-brand .brand-mark{background:#fff;color:#080808;border-radius:13px}
+  .mobile-brand .brand-light{color:#c7c7c7}
+  .auth-nav{display:none}
+  .auth-card>.eyebrow{display:block;color:#777;font-size:10px;letter-spacing:1.6px}
+  .auth-card h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:30px;line-height:1.15;letter-spacing:-1.1px;margin:11px 0 8px;color:#111}
+  .auth-card>.muted{font-size:13px;color:#858585;max-width:330px}
+  .auth-form{gap:10px;margin-top:25px}
+  .auth-form>label:not(.check-row){font-size:12px;color:#222;font-weight:700;margin-top:9px}
+  .auth-form>input,.auth-form .password-wrap input{
+    height:52px;border:1px solid #e4e4e4;border-radius:13px;padding:0 15px;
+    background:#fafafa;color:#171717;font-size:13px;
+  }
+  .auth-form>input:focus,.auth-form .password-wrap input:focus{
+    border-color:#777;box-shadow:0 0 0 3px #0000000a;background:#fff;
+  }
+  .password-wrap{position:relative;display:flex;align-items:center}
+  .password-wrap input{width:100%;padding-right:50px!important}
+  .password-wrap>button{position:absolute;right:5px;width:40px;height:40px;border:0;background:transparent;color:#777;display:grid;place-items:center}
+  .auth-form .primary-button{
+    height:54px;margin-top:18px;border-radius:999px;background:#080808;color:#fff;
+    font-size:13px;letter-spacing:.1px;box-shadow:0 8px 18px #00000016;
+  }
+  .auth-form .primary-button:hover{background:#252525;transform:translateY(-1px)}
+  .login-options{margin-top:2px}
+  .check-row{font-size:11px;color:#666}
+  .check-row input{accent-color:#111}
+  .link-button,.switch-auth button{color:#111}
+  .switch-auth{font-size:12px;margin-top:25px;color:#777}
+  .secure-note{margin-top:30px;color:#999}
+  .password-rules{background:#f7f7f7;border:1px solid #eee;border-radius:12px;padding:12px}
+  .rule-grid{grid-template-columns:1fr 1fr}
+}
+@media(min-width:761px){
+  .auth-form .primary-button{border-radius:999px;background:#111}
+  .auth-form .primary-button:hover{background:#303030}
+}
