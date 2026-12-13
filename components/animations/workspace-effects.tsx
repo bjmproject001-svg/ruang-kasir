@@ -42,7 +42,7 @@ export default function WorkspaceEffects() {
           scrollTrigger: { trigger: node, start: "top 96%", once: true },
         });
       });
-      gsap.to(".pos-app::before", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".pos-main", start: "top top", end: "bottom bottom", scrub: 0.7 } });
+      gsap.to(".rk-grid-texture", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".pos-main", start: "top top", end: "bottom bottom", scrub: 0.7 } });
     }, root);
 
     return () => {
@@ -52,5 +52,5 @@ export default function WorkspaceEffects() {
     };
   }, []);
 
-  return <div ref={glow} className="rk-cursor-glow" aria-hidden="true" />;
+  return <><div className="rk-grid-texture" aria-hidden="true" /><div ref={glow} className="rk-cursor-glow" aria-hidden="true" /></>;
 }
