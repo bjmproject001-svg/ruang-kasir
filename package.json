@@ -10,7 +10,8 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "record:showcase": "node scripts/record-showcase.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
@@ -30,6 +31,7 @@
     "@types/react-dom": "19.1.7",
     "eslint": "9.29.0",
     "eslint-config-next": "15.5.29",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "playwright": "^1.57.0"
   }
 }
