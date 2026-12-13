@@ -322,7 +322,7 @@ function Brand() {
         <Store size={20} />
       </span>
       <span>
-        ruang<span className="brand-light">kasir</span>
+        BJM <span className="brand-light">POJECT</span>
       </span>
     </div>
   );
@@ -343,6 +343,11 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [forgot, setForgot] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSplash(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, []);
   const rules = [
     { label: "Minimal 8 karakter", ok: password.length >= 8 },
     { label: "Huruf besar", ok: /[A-Z]/.test(password) },
@@ -388,6 +393,20 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
     setBusy(false);
   }
   useEffect(() => { setEmail(localStorage.getItem("ruang-kasir-email") ?? ""); }, []);
+  if (showSplash) {
+    return (
+      <main className="bjm-splash" aria-label="BJM POJECT">
+        <div className="bjm-splash-curve" />
+        <div className="bjm-splash-content">
+          <span className="bjm-splash-mark"><Store size={30} strokeWidth={1.8} /></span>
+          <h1><span>BJM</span> <strong>POJECT</strong></h1>
+          <p>SISTEM KASIR TERPADU</p>
+          <i className="bjm-splash-loader" />
+        </div>
+        <small className="bjm-splash-foot">SOLUSI OPERASIONAL USAHA</small>
+      </main>
+    );
+  }
   return (
     <main className="auth-layout">
       <section className="auth-intro">
