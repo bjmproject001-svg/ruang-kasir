@@ -588,3 +588,12 @@
   .pos-product-card>img,.pos-product-image-placeholder{height:100px}
   .pos-catalog-card img,.pos-catalog-card .pos-product-image-placeholder{height:88px}
 }
+
+/* GSAP word reveal and Lenis are limited to the sign-in / marketing surface. */
+.auth-heading-line{display:inline-block;white-space:nowrap}
+.auth-word-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-right:.22em}
+.auth-word-mask [data-auth-word]{display:inline-block;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){
+  .auth-word-mask{overflow:visible}
+  .auth-word-mask [data-auth-word]{transform:none!important;opacity:1!important}
+}
