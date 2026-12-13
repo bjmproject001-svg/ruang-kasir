@@ -15,14 +15,14 @@ type LeaveRow = {
   id: string; user_id: string; start_date: string; end_date: string;
   reason: string; status: string; review_note: string; created_at: string;
 };
-type EmployeeRow = { user_id: string; email: string; display_name: string };
+type EmployeeRow = { user_id: string; email: string; display_name: string };\ntype BranchRow = { id: string; name: string };
 
 export default function AttendancePage({ supabase, businessId, branchId, canManage }: {
   supabase: Client; businessId: string; branchId: string; canManage: boolean;
 }) {
   const [userId, setUserId] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [employeeNames, setEmployeeNames] = useState<Record<string, string>>({});
+  const [employeeNames, setEmployeeNames] = useState<Record<string, string>>({});\n  const [branchNames, setBranchNames] = useState<Record<string, string>>({});
   const [photoPreview, setPhotoPreview] = useState("");
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [leaves, setLeaves] = useState<LeaveRow[]>([]);
@@ -44,14 +44,14 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     setUserId(id);
     setUserEmail(auth.user?.email ?? "");
     if (!id) return;
-    const [{ data: attendance, error: attendanceError }, { data: leaveRows, error: leaveError }] = await Promise.all([
+    const [{ data: attendance, error: attendanceError }, { data: leaveRows, error: leaveError }, { data: branchRows, error: branchError }] = await Promise.all([
       supabase.from("attendance_records").select("id,user_id,branch_id,attendance_date,check_in_at,check_out_at,note,photo_path,latitude,longitude")
         .eq("business_id", businessId).order("check_in_at", { ascending: false }).limit(canManage ? 200 : 30),
       supabase.from("leave_requests").select("id,user_id,start_date,end_date,reason,status,review_note,created_at")
         .eq("business_id", businessId).order("created_at", { ascending: false }).limit(canManage ? 200 : 30),
     ]);
     if (attendanceError) throw attendanceError;
-    if (leaveError) throw leaveError;
+    if (leaveError) throw leaveError;\n    if (branchError) throw branchError;\n    setBranchNames(Object.fromEntries(((branchRows ?? []) as BranchRow[]).map((branch) => [branch.id, branch.name])));
     let names: Record<string, string> = {};
     if (canManage) {
       const { data: directory, error: directoryError } = await supabase.rpc("pos_attendance_employee_directory", { p_business_id: businessId });
@@ -193,7 +193,7 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     </div>
     <section className="pos-panel pos-operation-section">
       <header className="pos-operation-heading"><div><h2>{canManage ? "Rekap absensi pegawai" : "Riwayat absensi saya"}</h2><p>Riwayat masuk dan pulang.</p></div></header>
-      {records.length ? <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th>{canManage && <th>Pegawai</th>}<th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Lokasi</th>{canManage && <th>Foto</th>}</tr></thead><tbody>{records.map((row) => <tr key={row.id}><td>{row.attendance_date}</td>{canManage && <td>{employeeNames[row.user_id] ?? row.user_id.slice(0,8)}</td>}<td>{formatDateTime(row.check_in_at)}</td><td>{row.check_out_at ? formatDateTime(row.check_out_at) : "—"}</td><td>{row.note || "—"}</td><td>{row.latitude !== null ? row.latitude + ", " + row.longitude : "—"}</td>{canManage && <td>{row.photo_url ? <a href={row.photo_url} target="_blank" rel="noreferrer">
+      {records.length ? <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th>{canManage && <><th>Pegawai</th><th>Cabang</th></>}<th>Masuk</th><th>Pulang</th><th>Catatan</th><th>Lokasi</th>{canManage && <th>Foto</th>}</tr></thead><tbody>{records.map((row) => <tr key={row.id}><td>{row.attendance_date}</td>{canManage && <><td>{employeeNames[row.user_id] ?? row.user_id.slice(0,8)}</td><td>{branchNames[row.branch_id] ?? row.branch_id.slice(0,8)}</td></>}<td>{formatDateTime(row.check_in_at)}</td><td>{row.check_out_at ? formatDateTime(row.check_out_at) : "—"}</td><td>{row.note || "—"}</td><td>{row.latitude !== null ? row.latitude + ", " + row.longitude : "—"}</td>{canManage && <td>{row.photo_url ? <a href={row.photo_url} target="_blank" rel="noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.photo_url} alt="Selfie absensi" style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8 }} />
           </a> : "—"}</td>}</tr>)}</tbody></table></div> : <p className="pos-empty-inline">Belum ada catatan absensi.</p>}
