@@ -236,6 +236,18 @@ export default function Workspace({
   const canManageSettings = can("manage_settings");
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
+  useEffect(() => {
+    if (!businessId) return;
+    const channel = supabase
+      .channel(`ruang-kasir-live-${businessId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales", filter: `business_id=eq.${businessId}` }, () => setReloadKey((key) => key + 1))
+      .on("postgres_changes", { event: "*", schema: "public", table: "products", filter: `business_id=eq.${businessId}` }, () => setReloadKey((key) => key + 1))
+      .on("postgres_changes", { event: "*", schema: "public", table: "product_inventory", filter: `business_id=eq.${businessId}` }, () => setReloadKey((key) => key + 1))
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_movements", filter: `business_id=eq.${businessId}` }, () => setReloadKey((key) => key + 1))
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [businessId, supabase]);
+
   const cartSubtotal = useMemo(
     () => cart.reduce((total, line) => total + line.product.selling_price * line.quantity, 0),
     [cart]
@@ -1331,6 +1343,11 @@ function DashboardPage({
         <button className="pos-secondary-button" onClick={() => onNavigate("pos")}>
           <ShoppingCart size={17} /> Buka kasir
         </button>
+      </div>
+      <div className="pos-tech-callouts" aria-label="Teknologi Ruang Kasir">
+        <span><i /> GSAP ScrollTrigger</span>
+        <span><i /> Supabase realtime</span>
+        <span><i /> Thermal 58/80 mm</span>
       </div>
       <div className="pos-metrics-grid">
         {metrics.map(({ label, value, icon: Icon, tone }) => (
