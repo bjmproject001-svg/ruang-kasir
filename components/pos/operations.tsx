@@ -1405,8 +1405,8 @@ function ReportsView({
   end: string;
   setEnd: (value: string) => void;
   onExport: () => void;
-  onPrint: () => void;
 }) {
+  const [activeTab, setActiveTab] = useState<"ringkasan" | "laba">("ringkasan");
   return <div className="pos-page-stack pos-report-print">
     <div className="pos-report-controls">
       <Section title="Periode laporan" description="Pilih rentang tanggal; data dihitung dari transaksi bisnis tersimpan.">
@@ -1427,16 +1427,33 @@ function ReportsView({
         <span>Pengeluaran<strong>{money(report.summary.expenses_total)}</strong></span>
         <span>Laba bersih<strong>{money(report.summary.gross_profit - report.summary.expenses_total)}</strong></span>
       </div>
-      <div className="pos-operation-actions pos-report-actions">
-        <button className="pos-secondary-button" onClick={onExport}><Download size={15} /> Unduh CSV</button>
-        <button className="pos-secondary-button" onClick={onPrint}><Printer size={15} /> Cetak / PDF</button>
+      <div className="pos-report-tabs" role="tablist" aria-label="Tampilan laporan">
+        <button type="button" role="tab" aria-selected={activeTab === "ringkasan"} onClick={() => setActiveTab("ringkasan")}>Ringkasan</button>
+        <button type="button" role="tab" aria-selected={activeTab === "laba"} onClick={() => setActiveTab("laba")}>Laba</button>
       </div>
+      <div className="pos-operation-actions pos-report-actions">
+        <button className="pos-secondary-button" onClick={onExport}><Download size={15} /> Ekspor CSV</button>
+        <button className="pos-secondary-button" onClick={onPrint}><Printer size={15} /> Cetak PDF</button>
+      </div>
+      {activeTab === "ringkasan" ? <>
       <Section title="Tren harian"><div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th><th>Penjualan bersih</th><th>Pengeluaran</th><th>Laba</th></tr></thead><tbody>{report.daily_sales.map((day) => <tr key={day.date}><td>{day.date}</td><td>{money(day.sales)}</td><td>{money(day.expenses)}</td><td>{money(day.profit - day.expenses)}</td></tr>)}</tbody></table></div></Section>
       <div className="pos-operation-grid">
         <Section title="Performa kasir"><div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Kasir</th><th>Transaksi</th><th>Penjualan</th><th>Laba kotor</th></tr></thead><tbody>{report.cashier_performance.map((cashier) => <tr key={cashier.cashier_id}><td>{cashier.cashier_email || cashier.cashier_id}</td><td>{cashier.transaction_count}</td><td>{money(cashier.sales_total)}</td><td>{money(cashier.gross_profit)}</td></tr>)}</tbody></table></div></Section>
         <Section title="Produk terlaris"><div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Produk</th><th>Terjual</th><th>Penjualan</th></tr></thead><tbody>{report.top_products.map((product) => <tr key={product.product_name}><td>{product.product_name}</td><td>{product.quantity_sold}</td><td>{money(product.gross_sales)}</td></tr>)}</tbody></table></div></Section>
       </div>
       <Section title="Pengeluaran per kategori"><div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Kategori</th><th>Total</th></tr></thead><tbody>{report.expense_categories.map((entry) => <tr key={entry.category}><td>{entry.category}</td><td>{money(entry.total)}</td></tr>)}</tbody></table></div></Section>
+      </> : <>
+        <div className="pos-operation-summary pos-profit-summary">
+          <span>Laba kotor<strong>{money(report.summary.gross_profit)}</strong></span>
+          <span>Pengeluaran<strong>{money(report.summary.expenses_total)}</strong></span>
+          <span>Laba bersih<strong>{money(report.summary.gross_profit - report.summary.expenses_total)}</strong></span>
+        </div>
+        <Section title="Rincian laba per hari" description="Laba dihitung dari keuntungan transaksi dikurangi pengeluaran harian.">
+          <div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th><th>Penjualan</th><th>Pengeluaran</th><th>Laba bersih</th></tr></thead><tbody>
+            {report.daily_sales.map((day) => <tr key={day.date}><td>{day.date}</td><td>{money(day.sales)}</td><td>{money(day.expenses)}</td><td className="numeric">{money(day.profit - day.expenses)}</td></tr>)}
+          </tbody></table></div>
+        </Section>
+      </>}
     </>}
     {!report && <Empty>Data laporan belum tersedia untuk periode ini.</Empty>}
   </div>;
@@ -1472,6 +1489,16 @@ function SettingsView({
       {(logoPreview || logo) && <div className="pos-store-logo-preview">{logo && <span>Logo baru siap diunggah</span>}{!logo && logoPreview && <Image src={logoPreview} alt="Logo toko tersimpan" width={150} height={80} unoptimized />}</div>}
       <button className="pos-primary-button" disabled={busy}><Save size={15} />Simpan pengaturan toko</button>
     </form>
+    <div className="pos-receipt-preview-wrap">
+      <div><h3>Pratinjau struk thermal</h3><p className="pos-form-hint">Lebar mengikuti pengaturan printer yang dipilih.</p></div>
+      <article className="pos-settings-receipt" data-width={settings.receipt_width}>
+        <header><strong>{settings.store_name || "Nama toko"}</strong>{settings.address && <span>{settings.address}</span>}{settings.phone && <span>{settings.phone}</span>}</header>
+        <hr /><p className="receipt-placeholder">Detail barang akan muncul setelah transaksi.</p><hr />
+        <div><span>Subtotal</span><b>—</b></div><div><span>Diskon</span><b>—</b></div><div><span>Pajak ({settings.tax_rate || 0}%)</span><b>—</b></div>
+        <div className="receipt-grand"><span>TOTAL</span><b>—</b></div><hr /><footer>{settings.receipt_footer || "Terima kasih"}</footer>
+        <small>{settings.receipt_width} mm · Pratinjau format</small>
+      </article>
+    </div>
   </Section>;
 }
 
