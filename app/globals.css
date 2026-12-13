@@ -257,3 +257,29 @@
   body.pos-print-receipt .pos-thermal-receipt[data-width="80"]{width:302px!important}
   body.pos-print-receipt .pos-sale-meta,body.pos-print-receipt .pos-sale-lines,body.pos-print-receipt .pos-sale-total,body.pos-print-receipt .pos-sale-profit,body.pos-print-receipt .pos-sale-actions{display:none!important}
 }
+
+/* Auth experience refresh */
+.auth-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px;color:#9aa3b4;font-size:9px;font-weight:800;letter-spacing:1px}
+.auth-nav span:first-child{color:#3758d7}
+.auth-form{gap:8px}
+.password-wrap{position:relative;display:flex;align-items:center}
+.password-wrap input{width:100%;padding-right:48px}
+.password-wrap button{position:absolute;right:8px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#7b8496;display:grid;place-items:center}
+.password-wrap button:hover{background:#f2f4fa;color:#3758d7}
+.password-rules{border:1px solid #e8ebf1;border-radius:10px;padding:12px;margin-top:3px}
+.strength-label{display:flex;justify-content:space-between;font-size:10px;color:#667085}
+.strength-label span{font-weight:700;color:#3758d7}
+.strength-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
+.strength-bars i{height:4px;border-radius:5px;background:#edf0f5}
+.strength-bars i.filled{background:#3758d7}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rule-grid span{font-size:9px;color:#9aa2b1}
+.rule-grid span.rule-ok{color:#13835e;font-weight:700}
+.match-ok,.match-no{font-size:10px;margin-top:-3px}
+.match-ok{color:#13835e}.match-no{color:#c2413b}
+.check-row{display:flex;align-items:center;gap:8px;font-size:10px!important;font-weight:500!important;color:#667085;margin:8px 0!important}
+.check-row input{width:15px;height:15px;accent-color:#3758d7;flex:none}
+.login-options{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.link-button{border:0;background:none;color:#3758d7;font-size:10px;font-weight:700;padding:5px}
+.auth-form .primary-button{width:100%;margin-top:12px}
+@media(max-width:760px){.auth-panel{padding:24px 20px}.mobile-brand{margin-bottom:38px}.auth-nav{margin-bottom:25px}.auth-card{max-width:430px}.secure-note{margin-top:30px}}
