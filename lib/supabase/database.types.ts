@@ -260,6 +260,20 @@ type BusinessAuditLog = {
   created_at: string;
 };
 
+type AttendanceRecord = {
+  id: string; business_id: string; branch_id: string; user_id: string;
+  attendance_date: string; check_in_at: string; check_out_at: string | null;
+  note: string; photo_path: string | null; latitude: number | null;
+  longitude: number | null; created_at: string; updated_at: string;
+};
+
+type LeaveRequest = {
+  id: string; business_id: string; user_id: string; start_date: string;
+  end_date: string; reason: string; status: "pending" | "approved" | "rejected" | "cancelled";
+  reviewed_by: string | null; reviewed_at: string | null; review_note: string;
+  created_at: string; updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -513,6 +527,16 @@ export type Database = {
         never,
         never
       >;
+      attendance_records: Table<
+        AttendanceRecord,
+        { id?: string; business_id: string; branch_id: string; user_id: string; attendance_date?: string; check_in_at?: string; check_out_at?: string | null; note?: string; photo_path?: string | null; latitude?: number | null; longitude?: number | null },
+        { check_out_at?: string | null; note?: string; updated_at?: string }
+      >;
+      leave_requests: Table<
+        LeaveRequest,
+        { id?: string; business_id: string; user_id: string; start_date: string; end_date: string; reason: string; status?: "pending" | "approved" | "rejected" | "cancelled"; reviewed_by?: string | null; reviewed_at?: string | null; review_note?: string },
+        { status?: "pending" | "approved" | "rejected" | "cancelled"; reviewed_by?: string | null; reviewed_at?: string | null; review_note?: string; updated_at?: string }
+      >;
       business_audit_logs: Table<BusinessAuditLog, never, never>;
     };
     Views: { [_ in never]: never };
@@ -565,6 +589,10 @@ export type Database = {
       pos_list_employees: {
         Args: { p_business_id: string };
         Returns: Json;
+      };
+      pos_attendance_employee_directory: {
+        Args: { p_business_id: string };
+        Returns: { user_id: string; email: string; display_name: string }[];
       };
       pos_manage_employee: {
         Args: {
