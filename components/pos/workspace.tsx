@@ -32,6 +32,8 @@ import {
   Settings,
   ShoppingCart,
   Store,
+  Sun,
+  Moon,
   Trash2,
   Users,
   UserRound,
@@ -53,6 +55,7 @@ import {
 } from "@/lib/supabase/pos-types";
 import OperationsPage, { type OperationsPageKey } from "@/components/pos/operations";
 import WorkspaceEffects from "@/components/animations/workspace-effects";
+import gsap from "gsap";
 
 type SupabaseClient = ReturnType<typeof createClient>;
 type PageKey =
@@ -156,6 +159,13 @@ export default function Workspace({
   onSignOut: () => void;
 }) {
   const [page, setPage] = useState<PageKey>("dashboard");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof document === "undefined") return "light";
+    const saved = document.documentElement.dataset.rkTheme;
+    return saved === "dark" ? "dark" : "light";
+  });
+  const sunIconRef = useRef<SVGSVGElement>(null);
+  const moonIconRef = useRef<SVGSVGElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [branches, setBranches] = useState<PosBranch[]>([]);
@@ -224,6 +234,21 @@ export default function Workspace({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    document.documentElement.dataset.rkTheme = theme;
+    try { window.localStorage.setItem("ruang-kasir-theme", theme); } catch { /* storage may be unavailable */ }
+  }, [theme]);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    const showingDark = next === "dark";
+    if (sunIconRef.current && moonIconRef.current) {
+      gsap.to(sunIconRef.current, { rotate: showingDark ? 90 : -90, scale: showingDark ? 0.55 : 1, autoAlpha: showingDark ? 0 : 1, duration: 0.38, ease: "power2.inOut", overwrite: true });
+      gsap.to(moonIconRef.current, { rotate: showingDark ? 0 : 90, scale: showingDark ? 1 : 0.55, autoAlpha: showingDark ? 1 : 0, duration: 0.38, ease: "power2.inOut", overwrite: true });
+    }
+  }
 
   const can = (permission: string) => permissions[permission] === true;
   const visibleNavigation = navigation.filter((item) =>
@@ -863,7 +888,7 @@ export default function Workspace({
   const selectedBranch = branches.find((branch) => branch.id === branchId);
 
   return (
-    <div className="pos-app">
+    <div className="pos-app" data-theme={theme}>
       <WorkspaceEffects />
       {mobileMenuOpen && (
         <button
@@ -944,6 +969,18 @@ export default function Workspace({
             </select>
             <ChevronDown size={15} />
           </label>
+          <button
+            className="pos-theme-toggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "Mode gelap aktif" : "Mode terang aktif"}
+          >
+            <Sun ref={sunIconRef} className="pos-theme-sun" size={18} aria-hidden="true" />
+            <Moon ref={moonIconRef} className="pos-theme-moon" size={18} aria-hidden="true" />
+            <span className="sr-only">{theme === "dark" ? "Mode gelap" : "Mode terang"}</span>
+          </button>
           <div className="pos-profile-wrap">
             <button className="pos-profile-trigger" type="button" aria-label="Menu akun" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)}>
               <span className="pos-profile-avatar">{(userEmail.split("@")[0]?.[0] ?? "U").toUpperCase()}</span>
