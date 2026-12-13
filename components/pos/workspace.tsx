@@ -200,6 +200,28 @@ export default function Workspace({
   const requestId = useRef("");
   const lastLoadedPage = useRef("");
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    // Lock the document behind the drawer while preserving vertical scrolling
+    // inside the sidebar's own navigation list.
+    const bodyOverflow = document.body.style.overflow;
+    const htmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = htmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const can = (permission: string) => permissions[permission] === true;
   const visibleNavigation = navigation.filter((item) =>
     item.key === "returns"
@@ -851,7 +873,7 @@ export default function Workspace({
           <strong title={businessName}>{businessName}</strong>
           <span>{role}</span>
         </div>
-        <nav className="pos-nav" aria-label="Navigasi utama">
+        <nav className="pos-nav" aria-label="Navigasi utama" tabIndex={0}>
           <p>MENU UTAMA</p>
           {visibleNavigation.map(({ key, label, icon: Icon }) => (
             <button
