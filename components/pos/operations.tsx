@@ -994,6 +994,7 @@ export default function OperationsPage({
       ) : page === "reports" ? (
         <ReportsView
           report={report}
+          businessName={businessName}
           start={reportStart}
           setStart={setReportStart}
           end={reportEnd}
@@ -1387,9 +1388,10 @@ function ReturnsView({
 }
 
 function ReportsView({
-  report, start, setStart, end, setEnd, onExport, onPrint,
+  report, businessName, start, setStart, end, setEnd, onExport, onPrint,
 }: {
   report: PosFinancialReport | null;
+  businessName: string;
   start: string;
   setStart: (value: string) => void;
   end: string;
@@ -1398,10 +1400,18 @@ function ReportsView({
   onPrint: () => void;
 }) {
   return <div className="pos-page-stack pos-report-print">
-    <Section title="Periode laporan" description="Pilih rentang tanggal; data dihitung dari transaksi bisnis tersimpan.">
-      <div className="pos-inline-form"><label>Dari<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label><label>Sampai<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label><span className="pos-form-hint">Akhir periode tidak termasuk tanggal berikutnya.</span></div>
-    </Section>
+    <div className="pos-report-controls">
+      <Section title="Periode laporan" description="Pilih rentang tanggal; data dihitung dari transaksi bisnis tersimpan.">
+        <div className="pos-inline-form"><label>Dari<input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label><label>Sampai<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label><span className="pos-form-hint">Akhir periode tidak termasuk tanggal berikutnya.</span></div>
+      </Section>
+    </div>
     {report && <>
+      <header className="pos-report-heading">
+        <span>LAPORAN KEUANGAN</span>
+        <h1>{businessName}</h1>
+        <p>Periode {start} sampai {end}</p>
+        <small>Dicetak: {new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" }).format(new Date())}</small>
+      </header>
       <div className="pos-operation-summary pos-report-summary">
         <span>Penjualan bersih<strong>{money(report.summary.sales_total - report.summary.refund_total)}</strong></span>
         <span>Pengembalian<strong>{money(report.summary.refund_total)}</strong></span>
@@ -1410,7 +1420,7 @@ function ReportsView({
         <span>Laba bersih<strong>{money(report.summary.gross_profit - report.summary.expenses_total)}</strong></span>
       </div>
       <div className="pos-operation-actions pos-report-actions">
-        <button className="pos-secondary-button" onClick={onExport}><Download size={15} /> Unduh Excel/CSV</button>
+        <button className="pos-secondary-button" onClick={onExport}><Download size={15} /> Unduh CSV</button>
         <button className="pos-secondary-button" onClick={onPrint}><Printer size={15} /> Cetak / PDF</button>
       </div>
       <Section title="Tren harian"><div className="pos-table-wrap"><table className="pos-table"><thead><tr><th>Tanggal</th><th>Penjualan bersih</th><th>Pengeluaran</th><th>Laba</th></tr></thead><tbody>{report.daily_sales.map((day) => <tr key={day.date}><td>{day.date}</td><td>{money(day.sales)}</td><td>{money(day.expenses)}</td><td>{money(day.profit - day.expenses)}</td></tr>)}</tbody></table></div></Section>
