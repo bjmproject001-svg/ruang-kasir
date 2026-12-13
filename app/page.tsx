@@ -279,7 +279,7 @@ function Brand() {
         <Store size={20} />
       </span>
       <span>
-        BJM <span className="brand-light">POJECT</span>
+        Ruang <span className="brand-light">Kasir</span>
       </span>
     </div>
   );
@@ -340,7 +340,7 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
       });
       if (error) setError(error.message);
       else if (!data.session) setNotice("Pendaftaran berhasil. Buka email untuk mengonfirmasi akun sebelum masuk.");
-      else setNotice("Pendaftaran berhasil. Menyiapkan BJM POJECT…");
+      else setNotice("Pendaftaran berhasil. Menyiapkan Ruang Kasir…");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) setError(error.message);
@@ -352,11 +352,11 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
   useEffect(() => { setEmail(localStorage.getItem("ruang-kasir-email") ?? ""); }, []);
   if (showSplash) {
     return (
-      <main className="bjm-splash" aria-label="BJM POJECT">
+      <main className="bjm-splash" aria-label="Ruang Kasir">
         <div className="bjm-splash-curve" />
         <div className="bjm-splash-content">
           <span className="bjm-splash-mark"><Store size={30} strokeWidth={1.8} /></span>
-          <h1><span>BJM</span> <strong>POJECT</strong></h1>
+          <h1><span>Ruang</span> <strong>Kasir</strong></h1>
           <p>SISTEM KASIR TERPADU</p>
           <i className="bjm-splash-loader" />
         </div>
@@ -379,14 +379,14 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
             <div><span className="feature-icon"><ShieldCheck size={18} /></span><span><b>Akses berbasis peran</b><small>Owner, manager, kasir, dan gudang.</small></span></div>
           </div>
         </div>
-        <div className="intro-footer">BJM POJECT <span>•</span> SISTEM KASIR</div>
+        <div className="intro-footer">RUANG KASIR <span>•</span> SISTEM KASIR</div>
       </section>
       <section className="auth-panel"><div className="auth-card">
         <div className="mobile-brand"><Brand /></div>
-        <div className="auth-nav"><span>BJM POJECT</span><span>POINT OF SALE</span></div>
+        <div className="auth-nav"><span>RUANG KASIR</span><span>POINT OF SALE</span></div>
         <span className="eyebrow">{forgot ? "PEMULIHAN AKUN" : mode === "login" ? "SELAMAT DATANG KEMBALI" : "MULAI SEKARANG"}</span>
         <h2>{forgot ? "Lupa kata sandi?" : mode === "login" ? "Masuk ke akun" : "Buat akun baru"}</h2>
-        <p className="muted">{forgot ? "Kami akan mengirim tautan untuk mengatur ulang kata sandi." : mode === "login" ? "Masukkan email dan kata sandi untuk melanjutkan." : "Lengkapi data berikut untuk membuat akun BJM POJECT."}</p>
+        <p className="muted">{forgot ? "Kami akan mengirim tautan untuk mengatur ulang kata sandi." : mode === "login" ? "Masukkan email dan kata sandi untuk melanjutkan." : "Lengkapi data berikut untuk membuat akun Ruang Kasir."}</p>
         <form className="form auth-form" onSubmit={submit}>
           {mode === "signup" && !forgot && <><label>Nama lengkap</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu" autoComplete="name" required /></>}
           <label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required />
