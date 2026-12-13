@@ -1405,6 +1405,7 @@ function ReportsView({
   end: string;
   setEnd: (value: string) => void;
   onExport: () => void;
+  onPrint: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<"ringkasan" | "laba">("ringkasan");
   return <div className="pos-page-stack pos-report-print">
