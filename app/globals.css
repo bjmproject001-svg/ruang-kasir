@@ -1085,3 +1085,103 @@
   .pos-app .pos-theme-toggle,.pos-app .pos-theme-toggle svg{transition:none!important}
   .pos-app *{transition-duration:.01ms!important}
 }
+
+
+/* =========================================================
+   DASHBOARD MOTION + DARK MODE POLISH
+   Theme applies to the complete live workspace, not a mock card.
+   ========================================================= */
+.pos-app{
+  transition:background-color .4s ease,color .4s ease;
+}
+.pos-app .pos-main{position:relative;isolation:isolate}
+.pos-app .pos-main::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;
+  background:
+    radial-gradient(ellipse at 78% 4%,rgba(99,102,241,.045),transparent 34%),
+    radial-gradient(ellipse at 14% 38%,rgba(45,212,191,.025),transparent 32%);
+  animation:rk-ambient-drift 28s ease-in-out infinite alternate;
+}
+.pos-app[data-theme="dark"] .pos-main::before{
+  background:
+    radial-gradient(ellipse at 78% 4%,rgba(99,102,241,.065),transparent 34%),
+    radial-gradient(ellipse at 14% 38%,rgba(45,212,191,.025),transparent 32%);
+}
+@keyframes rk-ambient-drift{
+  from{transform:translate3d(-.4%,0,0) scale(1)}
+  to{transform:translate3d(.4%,.5%,0) scale(1.015)}
+}
+.pos-app .pos-kpi-value,.pos-app .numeric,.pos-app .pos-revenue-strip strong{
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.pos-app .pos-metric-card{
+  border-radius:16px;transform:translateZ(0);
+  transition:transform .24s ease,background-color .4s ease,border-color .4s ease,color .4s ease,box-shadow .4s ease;
+}
+.pos-app .pos-metric-card:hover{box-shadow:var(--rk-shadow)}
+.pos-app .pos-chart-track{overflow:hidden;border-radius:999px}
+.pos-app .pos-chart-track i{display:block;transform-origin:50% 100%;will-change:transform}
+.pos-app .pos-chart-panel,.pos-app .pos-dashboard-bottom .pos-panel{border-radius:16px}
+.pos-app .pos-dashboard-bottom tbody tr{cursor:pointer}
+.pos-app .pos-dashboard-bottom tbody tr td{transition:background-color .25s ease,color .25s ease}
+.pos-app .pos-top-products li{transition:background-color .25s ease,transform .25s ease;border-radius:10px}
+.pos-app .pos-top-products li:hover{background:var(--rk-elevated)}
+.pos-app .pos-primary-button,.pos-app .pos-secondary-button,.pos-app .pos-nav-item{
+  transition:transform .2s ease,background-color .4s ease,border-color .4s ease,color .4s ease,box-shadow .4s ease;
+}
+.pos-app .pos-primary-button:active,.pos-app .pos-secondary-button:active{transform:scale(.97)}
+.pos-app .pos-profile-avatar,.pos-app .pos-avatar{transition:box-shadow .25s ease,border-color .25s ease}
+.pos-app .pos-profile-trigger:hover .pos-profile-avatar{box-shadow:0 0 0 3px color-mix(in srgb,var(--rk-indigo) 22%,transparent)}
+.pos-app .pos-tech-callouts i{animation:rk-status-pulse 2.8s ease-in-out infinite}
+@keyframes rk-status-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rk-teal) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--rk-teal) 18%,transparent)}}
+.pos-app[data-theme="dark"] .pos-sidebar{background:#0F172A}
+.pos-app[data-theme="dark"] .pos-main{background:#0B1220}
+.pos-app[data-theme="dark"] .pos-topbar{background:rgba(15,23,42,.94);backdrop-filter:blur(14px)}
+.pos-app[data-theme="dark"] .pos-panel,
+.pos-app[data-theme="dark"] .pos-metric-card,
+.pos-app[data-theme="dark"] .pos-product-card,
+.pos-app[data-theme="dark"] .pos-operation-card,
+.pos-app[data-theme="dark"] .pos-report-summary,
+.pos-app[data-theme="dark"] .pos-mobile-work{
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.4);
+}
+.pos-app[data-theme="dark"] .pos-table th{color:#94A3B8}
+.pos-app[data-theme="dark"] .pos-table td{color:#E2E8F0}
+.pos-app[data-theme="dark"] .pos-table tbody tr:hover td{background:#1E293B}
+.pos-app[data-theme="dark"] .pos-nav-item{color:#94A3B8}
+.pos-app[data-theme="dark"] .pos-nav-item:hover{color:#F8FAFC;background:#1E293B}
+.pos-app[data-theme="dark"] .pos-nav-item.active{color:#C7D2FE;background:rgba(99,102,241,.16)}
+.pos-app[data-theme="dark"] .pos-panel-heading h3,
+.pos-app[data-theme="dark"] .pos-welcome h2,
+.pos-app[data-theme="dark"] .pos-metric-card strong,
+.pos-app[data-theme="dark"] .pos-top-name,
+.pos-app[data-theme="dark"] .pos-top-products li>strong{color:#F8FAFC}
+.pos-app[data-theme="dark"] .pos-panel-heading small,
+.pos-app[data-theme="dark"] .pos-welcome p,
+.pos-app[data-theme="dark"] .pos-metric-card small,
+.pos-app[data-theme="dark"] .pos-top-name small{color:#94A3B8}
+.pos-app[data-theme="dark"] .pos-theme-toggle{background:#111827;border-color:#334155}
+.pos-app[data-theme="dark"] .pos-theme-toggle:hover{box-shadow:0 0 0 1px rgba(129,140,248,.22),0 0 18px rgba(99,102,241,.12)}
+.pos-app[data-theme="dark"] .pos-chart-track{background:#1E293B}
+.pos-app[data-theme="dark"] .pos-chart-track i{background:#818CF8}
+.pos-app[data-theme="dark"] .pos-rank{background:#1E293B;color:#C7D2FE}
+.pos-app[data-theme="dark"] .pos-profile-avatar{background:rgba(99,102,241,.2);color:#C7D2FE}
+.pos-app[data-theme="dark"] .pos-profile-trigger:hover .pos-profile-avatar{box-shadow:0 0 0 3px rgba(129,140,248,.24)}
+.pos-app[data-theme="dark"] .pos-business-switcher{background:#111827;border-color:#1F2937}
+.pos-app[data-theme="dark"] .pos-branch-select select,
+.pos-app[data-theme="dark"] .pos-profile-email{color:#F8FAFC}
+.pos-app[data-theme="dark"] .pos-form input:focus,
+.pos-app[data-theme="dark"] .pos-form select:focus,
+.pos-app[data-theme="dark"] .pos-form textarea:focus,
+.pos-app[data-theme="dark"] .pos-search:focus-within{border-color:#818CF8;box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+.pos-app[data-theme="dark"] .pos-stock-pill{background:rgba(74,222,128,.12);color:#4ADE80}
+.pos-app[data-theme="dark"] .pos-stock-pill.low{background:rgba(248,113,113,.12);color:#F87171}
+.pos-app[data-theme="dark"] .pos-status-badge{border-color:rgba(255,255,255,.08)}
+/* Smooth presentation-wide color transition; geometry is not animated. */
+.pos-app :where(.pos-sidebar,.pos-topbar,.pos-content,.pos-panel,.pos-metric-card,.pos-product-card,.pos-operation-card,.pos-report-summary,.pos-mobile-work,.pos-table,.pos-table th,.pos-table td,.pos-nav-item,.pos-business-switcher,.pos-profile-menu,.pos-branch-select,.pos-search,.pos-filter,.pos-form input,.pos-form select,.pos-form textarea,.pos-notice,.pos-badge,.pos-status-badge){
+  transition:background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+@media(prefers-reduced-motion:reduce){
+  .pos-app .pos-main::before,.pos-app .pos-tech-callouts i{animation:none!important}
+  .pos-app .pos-metric-card,.pos-app .pos-top-products li,.pos-app .pos-primary-button,.pos-app .pos-secondary-button{transition:none!important}
+}
