@@ -2,7 +2,9 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,\n  Eye,\n  EyeOff,
+  ArrowRight,
+  Eye,
+  EyeOff,
   BarChart3,
   Building2,
   LogOut,
