@@ -1376,6 +1376,7 @@ function DashboardPage({
     const root = dashboardRoot.current;
     if (!root) return;
     gsap.registerPlugin(ScrollTrigger);
+    const scope = root.closest(".pos-app") ?? root;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
       // Master timeline: sidebar, topbar, KPI cards, then dashboard headings.
@@ -1393,7 +1394,7 @@ function DashboardPage({
           .from(headings, { y: 12, autoAlpha: 0, duration: .38, stagger: .07 }, .3);
 
         // Count actual Supabase values while preserving Indonesian formatting.
-        root.querySelectorAll<HTMLElement>("[data-count-value]").forEach((node) => {
+        scope.querySelectorAll<HTMLElement>("[data-count-value]").forEach((node) => {
           const target = Number(node.dataset.countValue || 0);
           const counter = { value: 0 };
           gsap.to(counter, {
@@ -1419,13 +1420,13 @@ function DashboardPage({
 
       // Hover micro-interactions animate transforms only.
       if (!reduced) {
-        root.querySelectorAll<HTMLElement>(".pos-metric-card, .pos-primary-button, .pos-secondary-button, .pos-nav-item, .pos-top-products li, .pos-table tbody tr").forEach((node) => {
+        scope.querySelectorAll<HTMLElement>(".pos-metric-card, .pos-primary-button, .pos-secondary-button, .pos-nav-item, .pos-top-products li, .pos-table tbody tr").forEach((node) => {
           const lift = gsap.quickTo(node, "y", { duration: .22, ease: "power2.out" });
           node.addEventListener("pointerenter", () => lift(node.matches(".pos-metric-card") ? -4 : node.matches(".pos-top-products li") ? -2 : 0));
           node.addEventListener("pointerleave", () => lift(0));
         });
       }
-    }, root);
+    }, scope);
     return () => ctx.revert();
   }, [dashboard]);
 
