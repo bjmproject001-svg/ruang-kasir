@@ -129,10 +129,6 @@ function readError(error: unknown) {
   return error instanceof Error ? error.message : "Terjadi kesalahan. Coba lagi.";
 }
 
-function isManager(role: string) {
-  return ["owner", "admin", "manager", "warehouse"].includes(role.toLowerCase());
-}
-
 function parsePaymentFilter(value: string): PaymentFilter {
   return value === "cash" || value === "transfer" || value === "qris" || value === "other"
     ? value
@@ -199,15 +195,10 @@ export default function Workspace({
     width: 58,
   });
   const checkoutLock = useRef(false);
-  const requestId = useRef(crypto.randomUUID());
+  const requestId = useRef("");
   const lastLoadedPage = useRef("");
 
-  const legacyManager = isManager(role);
-  const can = (permission: string) =>
-    permissions[permission] ?? (
-      legacyManager ||
-      ["checkout", "view_transactions", "manage_shifts"].includes(permission)
-    );
+  const can = (permission: string) => permissions[permission] === true;
   const visibleNavigation = navigation.filter((item) =>
     item.key === "returns"
       ? can("process_returns") || can("manage_purchases")
@@ -539,6 +530,7 @@ export default function Workspace({
     if (!branchId || !cart.length || checkoutLock.current) return;
 
     checkoutLock.current = true;
+    if (!requestId.current) requestId.current = crypto.randomUUID();
     setBusy(true);
     setNotice(null);
     try {
