@@ -32,6 +32,7 @@ import {
   Store,
   Trash2,
   Users,
+  UserRound,
   Wallet,
   X,
 } from "lucide-react";
