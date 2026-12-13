@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import Workspace from "@/components/pos/workspace";
+import { AuthMotion, AnimatedIntroHeading } from "@/components/animations/auth-motion";
 
 type Membership = {
   id: string;
@@ -365,11 +366,12 @@ function AuthPanel({ supabase }: { supabase: ReturnType<typeof createClient> }) 
   }
   return (
     <main className="auth-layout">
+      <AuthMotion />
       <section className="auth-intro">
         <Brand />
         <div className="intro-copy">
           <span className="eyebrow">SISTEM KASIR TERPADU</span>
-          <h1>Satu ruang untuk<br /><span>semua urusan usaha.</span></h1>
+          <AnimatedIntroHeading />
           <p>Kelola penjualan, stok, cabang, dan tim dalam satu sistem yang praktis.</p>
           <div className="feature-list">
             <div><span className="feature-icon"><Store size={18} /></span><span><b>Multi-usaha & cabang</b><small>Data setiap usaha terpisah.</small></span></div>
