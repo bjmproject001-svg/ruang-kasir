@@ -1467,7 +1467,6 @@ function DashboardPage({
         <SalesChart title="Penjualan harian" subtitle="7 hari terakhir" data={dashboard.daily_sales} />
         <SalesChart title="Penjualan bulanan" subtitle="12 bulan terakhir" data={dashboard.monthly_sales} />
       </div>
-      <MobileWorkSection dashboard={dashboard} onNavigate={onNavigate} />
       <div className="pos-dashboard-bottom">
         <section className="pos-panel">
           <PanelHeading title="Transaksi terbaru" action="Lihat semua" onAction={() => onNavigate("transactions")} />
@@ -1508,47 +1507,6 @@ function DashboardPage({
         </section>
       </div>
     </div>
-  );
-}
-
-function MobileWorkSection({ dashboard, onNavigate }: { dashboard: PosDashboard; onNavigate: (page: PageKey) => void }) {
-  return (
-    <section className="pos-mobile-work">
-      <div className="pos-mobile-work-heading">
-        <div><span>RUANG KASIR · MOBILE</span><h3>Operasional dalam genggaman</h3><p>Tampilan ringkas untuk alur kerja yang sama di perangkat HP.</p></div>
-      </div>
-      <div className="pos-mobile-frames">
-        <button type="button" className="pos-mobile-frame-card" onClick={() => onNavigate("pos")}>
-          <div className="pos-phone"><div className="pos-phone-camera" /><div className="pos-phone-screen">
-            <div className="pos-phone-top"><b>ruangkasir</b><span>POS</span></div>
-            <small>PENJUALAN HARI INI</small><strong className="pos-phone-total">{money(dashboard.summary.today_sales)}</strong>
-            <div className="pos-phone-mini-stats"><span><b>{dashboard.summary.today_transactions}</b>Transaksi</span><span><b>{dashboard.summary.product_count}</b>Produk</span></div>
-            <div className="pos-phone-action">Buka kasir <ShoppingCart size={12}/></div>
-          </div></div>
-          <span className="pos-mobile-frame-caption"><b>01 · POS mobile</b><small>Produk, keranjang, diskon, pajak, pembayaran.</small></span>
-        </button>
-        <button type="button" className="pos-mobile-frame-card" onClick={() => onNavigate("attendance")}>
-          <div className="pos-phone"><div className="pos-phone-camera" /><div className="pos-phone-screen">
-            <div className="pos-phone-top"><b>ruangkasir</b><span>ABSENSI</span></div>
-            <div className="pos-phone-selfie"><UserRound size={25}/><span>Foto selfie</span></div>
-            <div className="pos-phone-location"><MapPin size={11}/> Lokasi GPS</div>
-            <div className="pos-phone-action">Absen masuk <ArrowLeftRight size={12}/></div>
-            <div className="pos-phone-leave"><CalendarDays size={12}/> Form izin & cuti</div>
-          </div></div>
-          <span className="pos-mobile-frame-caption"><b>02 · Absensi & izin</b><small>Selfie, GPS, catatan, dan pengajuan cuti.</small></span>
-        </button>
-        <button type="button" className="pos-mobile-frame-card" onClick={() => onNavigate("shifts")}>
-          <div className="pos-phone"><div className="pos-phone-camera" /><div className="pos-phone-screen">
-            <div className="pos-phone-top"><b>ruangkasir</b><span>SHIFT</span></div>
-            <small>OPERASIONAL KASIR</small>
-            <div className="pos-phone-shift-row"><Wallet size={13}/><span>Modal awal</span><b>••••••</b></div>
-            <div className="pos-phone-shift-row"><ArrowLeftRight size={13}/><span>Mutasi kas</span><b>Kelola</b></div>
-            <div className="pos-phone-action">Buka / tutup shift <Check size={12}/></div>
-          </div></div>
-          <span className="pos-mobile-frame-caption"><b>03 · Shift kasir</b><small>Modal awal, kas masuk/keluar, tutup shift.</small></span>
-        </button>
-      </div>
-    </section>
   );
 }
 
