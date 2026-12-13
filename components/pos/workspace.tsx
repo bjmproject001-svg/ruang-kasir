@@ -154,7 +154,7 @@ export default function Workspace({
   onSignOut: () => void;
 }) {
   const [page, setPage] = useState<PageKey>("dashboard");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);\n  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [branches, setBranches] = useState<PosBranch[]>([]);
   const [branchId, setBranchId] = useState("");
   const [products, setProducts] = useState<PosProduct[]>([]);
@@ -910,6 +910,19 @@ export default function Workspace({
             </select>
             <ChevronDown size={15} />
           </label>
+          <div className="pos-profile-wrap">
+            <button className="pos-profile-trigger" type="button" aria-label="Menu akun" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)}>
+              <span className="pos-profile-avatar">{(userEmail.split("@")[0]?.[0] ?? "U").toUpperCase()}</span>
+              <span className="pos-profile-email">{userEmail}</span>
+              <ChevronDown size={14} />
+            </button>
+            {profileMenuOpen && <div className="pos-profile-menu">
+              <div className="pos-profile-summary"><strong>{userEmail.split("@")[0] || "Pengguna"}</strong><small>{userEmail}</small></div>
+              <button type="button" onClick={() => { setProfileMenuOpen(false); setPage("settings"); }}><UserRound size={16}/> Profil</button>
+              <button type="button" onClick={() => { setProfileMenuOpen(false); setPage("settings"); }}><Settings size={16}/> Pengaturan</button>
+              <button type="button" className="logout" onClick={onSignOut}><LogOut size={16}/> Keluar</button>
+            </div>}
+          </div>
         </header>
 
         <div className="pos-content">
