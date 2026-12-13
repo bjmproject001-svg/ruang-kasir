@@ -15,14 +15,16 @@ type LeaveRow = {
   id: string; user_id: string; start_date: string; end_date: string;
   reason: string; status: string; review_note: string; created_at: string;
 };
-type EmployeeRow = { user_id: string; email: string; display_name: string };\ntype BranchRow = { id: string; name: string };
+type EmployeeRow = { user_id: string; email: string; display_name: string };
+type BranchRow = { id: string; name: string };
 
 export default function AttendancePage({ supabase, businessId, branchId, canManage }: {
   supabase: Client; businessId: string; branchId: string; canManage: boolean;
 }) {
   const [userId, setUserId] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [employeeNames, setEmployeeNames] = useState<Record<string, string>>({});\n  const [branchNames, setBranchNames] = useState<Record<string, string>>({});
+  const [employeeNames, setEmployeeNames] = useState<Record<string, string>>({});
+  const [branchNames, setBranchNames] = useState<Record<string, string>>({});
   const [photoPreview, setPhotoPreview] = useState("");
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [leaves, setLeaves] = useState<LeaveRow[]>([]);
@@ -49,9 +51,12 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
         .eq("business_id", businessId).order("check_in_at", { ascending: false }).limit(canManage ? 200 : 30),
       supabase.from("leave_requests").select("id,user_id,start_date,end_date,reason,status,review_note,created_at")
         .eq("business_id", businessId).order("created_at", { ascending: false }).limit(canManage ? 200 : 30),
+      supabase.from("branches").select("id,name").eq("business_id", businessId).order("name"),
     ]);
     if (attendanceError) throw attendanceError;
-    if (leaveError) throw leaveError;\n    if (branchError) throw branchError;\n    setBranchNames(Object.fromEntries(((branchRows ?? []) as BranchRow[]).map((branch) => [branch.id, branch.name])));
+    if (leaveError) throw leaveError;
+    if (branchError) throw branchError;
+    setBranchNames(Object.fromEntries(((branchRows ?? []) as BranchRow[]).map((branch) => [branch.id, branch.name])));
     let names: Record<string, string> = {};
     if (canManage) {
       const { data: directory, error: directoryError } = await supabase.rpc("pos_attendance_employee_directory", { p_business_id: businessId });
