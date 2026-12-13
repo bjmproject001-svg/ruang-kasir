@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
+import AttendancePage from "@/components/pos/attendance";
 import {
   formatDateTime,
   formatRupiah,
@@ -29,6 +30,7 @@ import {
 
 type SupabaseClient = ReturnType<typeof createClient>;
 export type OperationsPageKey =
+  | "attendance"
   | "employees"
   | "shifts"
   | "expenses"
@@ -118,6 +120,8 @@ const PERMISSIONS = [
   ["manage_settings", "Kelola pengaturan"],
   ["view_audit_logs", "Lihat audit log"],
   ["manage_employees", "Kelola pegawai"],
+  ["attendance_self", "Absensi pribadi"],
+  ["manage_attendance", "Kelola absensi dan izin"],
 ] as const;
 
 const PAYMENT_METHODS = ["cash", "transfer", "qris", "other"] as const;
@@ -126,7 +130,7 @@ const CASHIER_DEFAULTS = ["checkout", "view_transactions", "manage_shifts"];
 function defaultPermissions(role: "admin" | "cashier") {
   return Object.fromEntries(PERMISSIONS.map(([key]) => [
     key,
-    role === "admin" || CASHIER_DEFAULTS.includes(key),
+    role === "admin" || key === "attendance_self" || CASHIER_DEFAULTS.includes(key),
   ]));
 }
 
@@ -515,6 +519,7 @@ export default function OperationsPage({
     return total + Math.max(0, Number(line.quantity) || 0) * Math.max(0, Number(line.unit_cost) || 0);
   }, 0), [purchaseLines]);
   const requiredPermission: Record<OperationsPageKey, string> = {
+    attendance: "attendance_self",
     employees: "manage_employees",
     shifts: "manage_shifts",
     expenses: "manage_expenses",
@@ -525,6 +530,7 @@ export default function OperationsPage({
     audit: "view_audit_logs",
   };
   const pageAllowed = can(requiredPermission[page]) ||
+    (page === "attendance" && can("manage_attendance")) ||
     (page === "returns" && can("manage_purchases"));
 
   async function submit(
