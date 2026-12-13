@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Camera, CheckCircle2, MapPin, RefreshCw } from "lucide-react";
+import { CheckCircle2, MapPin } from "lucide-react";
 import type { createClient } from "@/lib/supabase/client";
-import { formatDateTime, formatRupiah } from "@/lib/supabase/pos-types";
+import { formatDateTime } from "@/lib/supabase/pos-types";
 
 type Client = ReturnType<typeof createClient>;
 type RecordRow = {
