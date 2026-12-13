@@ -59,6 +59,7 @@ type PageKey =
   | "stock"
   | "pos"
   | "transactions"
+  | "attendance"
   | "employees"
   | "shifts"
   | "expenses"
