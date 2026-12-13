@@ -770,3 +770,8 @@
 .pos-mobile-frame-caption b{font-size:11px;color:#f4f4f5}
 .pos-mobile-frame-caption small{font-size:9px;line-height:1.5;color:#a3a3ab}
 @media(max-width:700px){.pos-mobile-work{padding:18px 14px}.pos-mobile-frames{grid-template-columns:1fr;gap:22px}.pos-mobile-frame-card{display:grid;grid-template-columns:minmax(110px,42%) minmax(0,1fr);align-items:center;text-align:left}.pos-phone{width:100%;max-width:150px}.pos-mobile-frame-caption{width:auto}.pos-mobile-frame-caption b{font-size:12px}.pos-mobile-frame-caption small{font-size:10px}}
+
+
+.pos-tech-callouts{display:flex;flex-wrap:wrap;gap:8px;margin-top:-5px}
+.pos-tech-callouts span{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #38383f;border-radius:999px;background:#19191c;color:#bdbdc4;font-size:9px;font-weight:800;letter-spacing:.25px}
+.pos-tech-callouts i{width:6px;height:6px;border-radius:50%;background:#ff6b36;box-shadow:0 0 10px #ff5a1f88}
