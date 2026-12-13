@@ -315,3 +315,38 @@
 @keyframes bjm-mark-pop{from{opacity:0;transform:scale(.75) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes bjm-loading{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.bjm-splash-curve,.bjm-splash-content,.bjm-splash-mark,.bjm-splash-loader:after{animation:none}}
+
+
+/* BJM POJECT authentication visual refinement */
+@media(max-width:760px){
+  .auth-layout{min-height:100svh;display:block;background:#f8f8f6;position:relative;overflow:hidden}
+  .auth-intro{display:none}
+  .auth-panel{position:relative;z-index:1;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:30px 22px 38px}
+  .auth-panel:before{content:"";position:absolute;z-index:-1;left:-18%;right:-18%;top:-120px;height:310px;background:#090909;border-radius:0 0 50% 50% / 0 0 19% 19%}
+  .auth-card{width:min(100%,430px);padding:0 2px}
+  .mobile-brand{display:flex;align-items:center;margin:0 0 54px;color:#fff}
+  .mobile-brand .brand{color:#fff}
+  .mobile-brand .brand-mark{background:#fff;color:#090909}
+  .mobile-brand .brand-light{color:#d4d4d4}
+  .auth-nav{display:none}
+  .auth-card>.eyebrow{color:#777;font-size:9px}
+  .auth-card h2{font-size:30px;color:#111;margin-top:10px}
+  .auth-card>.muted{color:#777;font-size:12px}
+  .form{gap:7px;margin-top:23px}
+  .form label{color:#333}
+  .form input{height:51px;border-radius:12px;border-color:#e4e4e1;background:#fff}
+  .password-wrap input{padding-right:48px}
+  .auth-form .primary-button{height:52px;border-radius:999px;background:#090909;margin-top:16px}
+  .auth-form .primary-button:hover{background:#292929}
+  .link-button,.switch-auth button{color:#111}
+  .secure-note{margin-top:30px;color:#999}
+}
+@media(min-width:761px){
+  .auth-intro{background:#090909}
+  .auth-intro:after{border-color:#ffffff18;box-shadow:0 0 0 55px #ffffff09,0 0 0 110px #ffffff05}
+  .brand-mark{background:#171717}
+  .brand-light{color:#a8a8a8}
+  .auth-card>.eyebrow{color:#555}
+  .primary-button{background:#090909;border-radius:999px}
+  .primary-button:hover{background:#292929}
+}
