@@ -4,12 +4,12 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
 
 export default function WorkspaceEffects() {
   const glow = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     const root = document.querySelector(".pos-app");
     const glowNode = glow.current;
     if (!root || !glowNode) return;
