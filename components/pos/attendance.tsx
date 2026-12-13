@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { CheckCircle2, MapPin } from "lucide-react";
 import type { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/supabase/pos-types";
@@ -40,7 +40,7 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser();
     const id = auth.user?.id ?? "";
     setUserId(id);
@@ -80,9 +80,9 @@ export default function AttendancePage({ supabase, businessId, branchId, canMana
     setLeaves((leaveRows ?? []) as LeaveRow[]);
     const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
     setToday(rows.find((row) => row.user_id === id && row.attendance_date === date) ?? null);
-  }
+  }, [supabase, businessId, canManage]);
 
-  useEffect(() => { void load().catch((e: unknown) => setError(e instanceof Error ? e.message : "Gagal memuat absensi.")); }, [businessId, branchId, canManage]);
+  useEffect(() => { void load().catch((e: unknown) => setError(e instanceof Error ? e.message : "Gagal memuat absensi.")); }, [load]);
   useEffect(() => {
     if (!photo) { setPhotoPreview(""); return; }
     const url = URL.createObjectURL(photo);
