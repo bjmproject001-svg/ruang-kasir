@@ -32,7 +32,6 @@ export default function Home() {
   }, []);
 
   const [userEmail, setUserEmail] = useState("");
-  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [activeBusiness, setActiveBusiness] = useState<Membership | null>(null);
@@ -99,49 +98,6 @@ export default function Home() {
       listener.subscription.unsubscribe();
     };
   }, [supabase]);
-
-  async function handleAuth(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!supabase) return;
-
-    setBusy(true);
-    setError("");
-    setNotice("");
-
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
-    const password = String(form.get("password") ?? "");
-
-    if (authMode === "signup") {
-      const { data, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (authError) {
-        setError(authError.message);
-      } else if (!data.session) {
-        setNotice(
-          "Akun berhasil didaftarkan. Periksa email untuk konfirmasi, lalu masuk."
-        );
-      } else {
-        setNotice("Pendaftaran berhasil. Menyiapkan BJM POJECT…");
-      }
-    } else {
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (authError) setError(authError.message);
-    }
-
-    setBusy(false);
-  }
 
   async function createBusiness(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
