@@ -296,3 +296,22 @@
 .pos-profile-menu>button:hover{background:#f4f6fb}
 .pos-profile-menu>button.logout{color:#c2413b}
 @media(max-width:760px){.pos-profile-trigger{width:40px;padding:0;justify-content:center}.pos-profile-email,.pos-profile-trigger>svg{display:none}.pos-profile-menu{right:0}.pos-topbar{gap:9px}.pos-branch-select{min-width:115px;max-width:145px}.pos-page-title h1{font-size:15px}}
+
+
+/* BJM POJECT animated intro */
+.bjm-splash{position:fixed;inset:0;z-index:9999;overflow:hidden;display:grid;place-items:center;background:#f7f7f5;color:#fff}
+.bjm-splash-curve{position:absolute;inset:-15% -25% 25%;height:78%;background:#090909;border-radius:0 0 50% 50% / 0 0 17% 17%;transform:scale(1.12);animation:bjm-curve-in 1.05s cubic-bezier(.2,.8,.2,1) both}
+.bjm-splash-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:-5vh;animation:bjm-brand-in .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.bjm-splash-mark{width:66px;height:66px;border:1px solid #ffffff55;border-radius:21px;display:grid;place-items:center;margin-bottom:23px;color:#fff;animation:bjm-mark-pop .7s .35s both}
+.bjm-splash-content h1{margin:0;font:500 clamp(32px,8vw,48px)/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-2px}
+.bjm-splash-content h1 strong{font-weight:800}
+.bjm-splash-content p{margin:13px 0 0;color:#b7b7b7;font-size:9px;font-weight:800;letter-spacing:3px}
+.bjm-splash-loader{width:34px;height:2px;background:#ffffff38;border-radius:3px;margin-top:34px;overflow:hidden;position:relative}
+.bjm-splash-loader:after{content:"";position:absolute;inset:0;background:#fff;transform:translateX(-100%);animation:bjm-loading 1.25s .55s ease-in-out infinite}
+.bjm-splash-foot{position:absolute;bottom:42px;color:#858585;font-size:8px;font-weight:800;letter-spacing:2px}
+.brand .brand-light{font-weight:800}
+@keyframes bjm-curve-in{from{transform:translateY(-8%) scale(1.12);opacity:.6}to{transform:translateY(0) scale(1.12);opacity:1}}
+@keyframes bjm-brand-in{from{opacity:0;transform:translateY(18px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes bjm-mark-pop{from{opacity:0;transform:scale(.75) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bjm-loading{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.bjm-splash-curve,.bjm-splash-content,.bjm-splash-mark,.bjm-splash-loader:after{animation:none}}
