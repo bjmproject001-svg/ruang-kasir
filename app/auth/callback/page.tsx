@@ -63,7 +63,7 @@ export default function AuthCallbackPage() {
           throw new Error("Tautan verifikasi tidak lengkap atau sudah kedaluwarsa.");
         }
 
-        window.location.replace("/");
+        const next = params.get("next");\n        window.location.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
       } catch (cause) {
         setError(
           cause instanceof Error
