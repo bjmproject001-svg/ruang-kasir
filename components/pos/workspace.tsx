@@ -99,6 +99,7 @@ const navigation: { key: PageKey; label: string; icon: typeof Store; permission?
   { key: "pos", label: "Kasir / POS", icon: ShoppingCart, permission: "checkout" },
   { key: "transactions", label: "Transaksi", icon: FileText, permission: "view_transactions" },
   { key: "employees", label: "Pegawai", icon: Users, permission: "manage_employees" },
+  { key: "attendance", label: "Absensi", icon: UserRound, permission: "attendance_self" },
   { key: "shifts", label: "Shift kasir", icon: Wallet, permission: "manage_shifts" },
   { key: "expenses", label: "Pengeluaran", icon: Wallet, permission: "manage_expenses" },
   { key: "purchases", label: "Supplier & pembelian", icon: ClipboardList, permission: "manage_purchases" },
