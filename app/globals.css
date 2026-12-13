@@ -542,3 +542,49 @@
 @media(min-width:431px) and (max-width:860px){
   .pos-permission-list label{min-height:52px}
 }
+
+/* Ruang Kasir mobile usability pass: clearer branch, touch controls, and catalog cards. */
+@media(max-width:860px){
+  .pos-main{min-width:0;overflow-x:clip}
+  .pos-content{min-width:0}
+  .pos-topbar{gap:9px}
+  .pos-branch-select{
+    width:auto;min-width:108px;max-width:132px;height:40px;
+    padding:0 8px;gap:5px;overflow:hidden;flex:0 0 auto;
+  }
+  .pos-branch-select select{
+    width:100%;min-width:0;flex:1;opacity:1;
+    font-size:10px;text-overflow:ellipsis;
+  }
+  .pos-menu-toggle,.pos-icon-button{width:40px;height:40px}
+  .pos-primary-button,.pos-secondary-button{min-height:44px}
+  .pos-card-actions button,.pos-quantity-control button{min-width:36px;min-height:36px}
+  .pos-form input,.pos-form select,.pos-inline-form input,
+  .pos-cart-fields input,.pos-payment-select input,.pos-payment-select select,
+  .pos-filter,.pos-date-filter input{min-height:44px}
+}
+@media(max-width:600px){
+  .pos-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pos-product-card>img,.pos-product-image-placeholder{height:116px}
+  .pos-product-card-body{padding:11px}
+  .pos-product-card h3{font-size:12px;line-height:1.4;white-space:normal;min-height:34px}
+  .pos-product-price{font-size:14px;margin-top:9px}
+  .pos-card-actions{gap:6px}
+  .pos-card-actions button{font-size:10px;padding:6px 8px}
+  .pos-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .pos-catalog-card img,.pos-catalog-card .pos-product-image-placeholder{height:104px}
+  .pos-catalog-card strong{font-size:11px;white-space:normal;line-height:1.35;min-height:30px}
+  .pos-catalog-card small{font-size:9px}
+  .pos-catalog-card>span:not(.pos-product-image-placeholder){font-size:12px}
+  .pos-cart-panel{gap:13px}
+  .pos-pay-button{min-height:50px;font-size:13px}
+  .pos-table-wrap{border-radius:9px;overscroll-behavior-x:contain}
+  .pos-table{font-size:11px}
+}
+@media(max-width:380px){
+  .pos-branch-select{max-width:104px;min-width:96px}
+  .pos-topbar{padding-left:10px;padding-right:10px}
+  .pos-content{padding-left:10px;padding-right:10px}
+  .pos-product-card>img,.pos-product-image-placeholder{height:100px}
+  .pos-catalog-card img,.pos-catalog-card .pos-product-image-placeholder{height:88px}
+}
