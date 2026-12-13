@@ -283,3 +283,16 @@
 .link-button{border:0;background:none;color:#3758d7;font-size:10px;font-weight:700;padding:5px}
 .auth-form .primary-button{width:100%;margin-top:12px}
 @media(max-width:760px){.auth-panel{padding:24px 20px}.mobile-brand{margin-bottom:38px}.auth-nav{margin-bottom:25px}.auth-card{max-width:430px}.secure-note{margin-top:30px}}
+
+.pos-profile-wrap{position:relative;flex:none}
+.pos-profile-trigger{height:40px;max-width:220px;padding:0 9px;border:1px solid var(--pos-line);border-radius:10px;background:#fff;display:flex;align-items:center;gap:8px;color:#647087}
+.pos-profile-avatar{width:27px;height:27px;border-radius:50%;background:#eaf0ff;color:#3758d7;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.pos-profile-email{font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos-profile-menu{position:absolute;right:0;top:48px;width:210px;padding:7px;background:#fff;border:1px solid var(--pos-line);border-radius:12px;box-shadow:0 14px 35px #17233d20;z-index:60}
+.pos-profile-summary{padding:10px 10px 12px;border-bottom:1px solid #eef0f4;display:grid;gap:4px;min-width:0}
+.pos-profile-summary strong{font-size:11px;text-transform:capitalize}
+.pos-profile-summary small{font-size:9px;color:#8992a2;overflow:hidden;text-overflow:ellipsis}
+.pos-profile-menu>button{width:100%;height:37px;border:0;border-radius:8px;background:transparent;display:flex;align-items:center;gap:9px;padding:0 10px;text-align:left;color:#47536a;font-size:11px}
+.pos-profile-menu>button:hover{background:#f4f6fb}
+.pos-profile-menu>button.logout{color:#c2413b}
+@media(max-width:760px){.pos-profile-trigger{width:40px;padding:0;justify-content:center}.pos-profile-email,.pos-profile-trigger>svg{display:none}.pos-profile-menu{right:0}.pos-topbar{gap:9px}.pos-branch-select{min-width:115px;max-width:145px}.pos-page-title h1{font-size:15px}}
