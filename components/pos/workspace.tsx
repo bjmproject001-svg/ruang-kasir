@@ -1053,7 +1053,7 @@ export default function Workspace({
                 />
               )}
               {(
-                ["employees", "shifts", "expenses", "purchases", "returns", "reports", "settings", "audit"] as PageKey[]
+                ["attendance", "employees", "shifts", "expenses", "purchases", "returns", "reports", "settings", "audit"] as PageKey[]
               ).includes(page) && (
                 <OperationsPage
                   page={page as OperationsPageKey}
