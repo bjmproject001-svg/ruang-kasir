@@ -741,3 +741,32 @@
 .pos-settings-receipt .receipt-grand{font-size:13px;font-weight:900;border-top:1px solid #222;padding-top:8px}
 .pos-settings-receipt>small{display:block;margin-top:12px;text-align:center;color:#777;font-size:9px}
 @media(max-width:700px){.pos-receipt-preview-wrap{grid-template-columns:1fr}.pos-settings-receipt[data-width="80"]{max-width:min(320px,100%)}}
+
+
+/* Three mobile workflow frames use live dashboard figures and link to real modules. */
+.pos-mobile-work{padding:24px;border:1px solid #303036;border-radius:18px;background:linear-gradient(135deg,#171719,#101012);overflow:hidden}
+.pos-mobile-work-heading>div>span{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#ff8b5f}
+.pos-mobile-work-heading h3{margin:7px 0 5px;font:800 20px 'Plus Jakarta Sans',sans-serif;color:#f4f4f5;letter-spacing:-.6px}
+.pos-mobile-work-heading p{margin:0;color:#a3a3ab;font-size:11px}
+.pos-mobile-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.pos-mobile-frame-card{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;padding:0;border:0;background:transparent;text-align:left;color:inherit}
+.pos-phone{position:relative;width:min(100%,210px);aspect-ratio: .52;border:5px solid #45454b;border-radius:28px;padding:8px;background:#080809;box-shadow:0 16px 35px #0007;transition:transform .25s,border-color .25s}
+.pos-mobile-frame-card:hover .pos-phone{transform:translateY(-6px) rotate(-1deg);border-color:#ff7547}
+.pos-phone-camera{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:48px;height:8px;border-radius:0 0 8px 8px;background:#45454b;z-index:2}
+.pos-phone-screen{height:100%;overflow:hidden;border-radius:18px;padding:25px 10px 10px;background:linear-gradient(180deg,#222226,#141416);display:flex;flex-direction:column;gap:9px;color:#f4f4f5}
+.pos-phone-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #38383f;padding-bottom:8px}
+.pos-phone-top b{font-size:10px}.pos-phone-top span{font-size:7px;letter-spacing:1px;color:#ff946b;font-weight:900}
+.pos-phone-screen>small{font-size:7px;color:#a3a3ab;letter-spacing:.8px}
+.pos-phone-total{font-size:clamp(13px,2vw,20px);font-weight:900;color:#ff8b5f;letter-spacing:-.6px}
+.pos-phone-mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pos-phone-mini-stats span{display:grid;padding:7px;border-radius:8px;background:#29292e;color:#a3a3ab;font-size:7px}
+.pos-phone-mini-stats b{font-size:12px;color:#fff}
+.pos-phone-action{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:auto;padding:9px 6px;border-radius:8px;background:#ff5a1f;color:#170800;font-size:8px;font-weight:900}
+.pos-phone-selfie{min-height:78px;border:1px dashed #65656d;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#ff946b;font-size:8px}
+.pos-phone-location,.pos-phone-leave{display:flex;align-items:center;gap:5px;color:#bdbdc4;font-size:8px;padding:6px;border-radius:7px;background:#29292e}
+.pos-phone-shift-row{display:flex;align-items:center;gap:5px;padding:9px 6px;border-radius:8px;background:#29292e;color:#aaa;font-size:7px}
+.pos-phone-shift-row b{margin-left:auto;color:#ff946b;font-size:7px}
+.pos-mobile-frame-caption{display:grid;gap:4px;width:min(100%,210px)}
+.pos-mobile-frame-caption b{font-size:11px;color:#f4f4f5}
+.pos-mobile-frame-caption small{font-size:9px;line-height:1.5;color:#a3a3ab}
+@media(max-width:700px){.pos-mobile-work{padding:18px 14px}.pos-mobile-frames{grid-template-columns:1fr;gap:22px}.pos-mobile-frame-card{display:grid;grid-template-columns:minmax(110px,42%) minmax(0,1fr);align-items:center;text-align:left}.pos-phone{width:100%;max-width:150px}.pos-mobile-frame-caption{width:auto}.pos-mobile-frame-caption b{font-size:12px}.pos-mobile-frame-caption small{font-size:10px}}
