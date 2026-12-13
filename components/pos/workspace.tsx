@@ -155,7 +155,8 @@ export default function Workspace({
   onSignOut: () => void;
 }) {
   const [page, setPage] = useState<PageKey>("dashboard");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);\n  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [branches, setBranches] = useState<PosBranch[]>([]);
   const [branchId, setBranchId] = useState("");
   const [products, setProducts] = useState<PosProduct[]>([]);
