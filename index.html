@@ -659,7 +659,7 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
       const {data:rows,error}=await remoteClient.from('products').select('id,name,sku,unit,cost_price,selling_price,minimum_stock,image_path,description,is_active,category_id').eq('business_id',businessId).eq('is_active',true).order('name');
       if(error) throw error;
       const {data:inventory,error:invErr}=await remoteClient.from('product_inventory').select('product_id,quantity').eq('business_id',businessId).eq('branch_id',branchId);if(invErr)throw invErr;const stockById=Object.fromEntries((inventory||[]).map(x=>[x.product_id,Number(x.quantity)]));
-      const {data:categoryRows,error:categoryError}=await remoteClient.from('product_categories').select('id,name').eq('business_id',businessId);if(categoryError)throw categoryError;const categoryById=Object.fromEntries((categoryRows||[]).map(x=>[x.id,x.name]));
+      const {data:categoryRows,error:categoryError}=await remoteClient.from('product_categories').select('id,name,description').eq('business_id',businessId);if(categoryError)throw categoryError;const categoryById=Object.fromEntries((categoryRows||[]).map(x=>[x.id,x.name]));activeAdapter.set('rk_categories',JSON.stringify((categoryRows||[]).map(x=>({id:x.id,name:x.name,description:x.description||''}))));
       const catalog=(rows||[]).map(p=>({id:p.id,name:p.name,sku:p.sku,unit:p.unit,cost:Number(p.cost_price||0),costPrice:Number(p.cost_price||0),price:Number(p.selling_price||0),stock:stockById[p.id]||0,minimumStock:Number(p.minimum_stock||0),image:p.image_path||'',description:p.description||'',category:categoryById[p.category_id]||'Umum'}));
       const {data:settings,error:settingsErr}=await remoteClient.from('pos_settings').select('store_name,tax_rate,currency').eq('business_id',businessId).maybeSingle();if(settingsErr)throw settingsErr;if(settings){const cfg=safeParse(activeAdapter.get('rk_settings'),{} )||{};cfg.store=settings.store_name||cfg.store;cfg.tax=Number(settings.tax_rate||0);cfg.currency=settings.currency||'IDR';activeAdapter.set('rk_settings',JSON.stringify(cfg));}
       activeAdapter.set('rk_products',JSON.stringify(catalog));
@@ -750,6 +750,19 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
       if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
       const {data,error}=await remoteClient.rpc('pos_update_online_order',{p_business_id:activeBusinessId,p_order_id:orderId,p_status:status,p_payment_status:paymentStatus});
       if(error)throw error;return data;
+    },
+    async saveProductCategory(row) {
+      if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
+      const name=String(row.name||'').trim();if(!name||name.length>80)throw new Error('Nama kategori harus 1–80 karakter.');
+      let query;
+      if(row.id&&/^[0-9a-f-]{36}$/i.test(row.id))query=remoteClient.from('product_categories').update({name,description:String(row.description||'').trim()}).eq('business_id',activeBusinessId).eq('id',row.id).select('id,name,description').single();
+      else query=remoteClient.from('product_categories').insert({business_id:activeBusinessId,name,description:String(row.description||'').trim()}).select('id,name,description').single();
+      const {data,error}=await query;if(error)throw error;return data;
+    },
+    async deleteProductCategory(categoryId) {
+      if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
+      const {error}=await remoteClient.from('product_categories').delete().eq('business_id',activeBusinessId).eq('id',categoryId);
+      if(error)throw error;return true;
     },
     async deleteExpense(expenseId) {
       if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
@@ -1311,9 +1324,9 @@ window.rkRefreshCoreData = function(){ products=JSON.parse(RKStore.get('rk_produ
   function categoryModal(title,record,callback){
     openModal(title,`<form id="rk-category-form"><div class="field"><label>Nama kategori</label><input name="name" required maxlength="60" value="${esc(record?.name||'')}" placeholder="Contoh: Minuman"></div><div class="field"><label>Deskripsi</label><textarea name="description" rows="3" maxlength="180" placeholder="Keterangan kategori">${esc(record?.description||'')}</textarea></div><button class="btn primary" style="width:100%;justify-content:center">Simpan Kategori</button></form>`,callback);
   }
-  window.rkAddCategory=function(){categoryModal('Tambah Kategori',null,()=>{const f=document.getElementById('rk-category-form');if(!f.reportValidity())return;const fd=new FormData(f),name=fd.get('name').trim(),rows=categories();if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('Nama kategori sudah digunakan');rows.push({id:'CAT-'+Date.now(),name,description:fd.get('description').trim()});saveCategories(rows);closeModal();render();toast('Kategori berhasil ditambahkan')})};
-  window.rkEditCategory=function(i){const rows=categories(),old=rows[i];if(!old)return;categoryModal('Edit Kategori',old,()=>{const f=document.getElementById('rk-category-form');if(!f.reportValidity())return;const fd=new FormData(f),name=fd.get('name').trim();if(rows.some((x,j)=>j!==i&&x.name.toLowerCase()===name.toLowerCase()))return toast('Nama kategori sudah digunakan');products.forEach(p=>{if(p.category===old.name)p.category=name});rows[i]={...old,name,description:fd.get('description').trim()};saveCategories(rows);save();closeModal();render();toast('Kategori diperbarui')})};
-  window.rkDeleteCategory=function(i){const rows=categories(),item=rows[i];if(!item)return;const used=products.some(p=>p.category===item.name);if(used){toast('Kategori masih digunakan produk. Pindahkan produk terlebih dahulu.');return}if(!confirm(`Hapus kategori "${item.name}"?`))return;rows.splice(i,1);saveCategories(rows);render();toast('Kategori dihapus')};
+  window.rkAddCategory=function(){categoryModal('Tambah Kategori',null,async()=>{const f=document.getElementById('rk-category-form');if(!f.reportValidity())return;const fd=new FormData(f),name=fd.get('name').trim(),rows=categories();if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('Nama kategori sudah digunakan');try{const saved=await RKStore.saveProductCategory({name,description:fd.get('description').trim()});rows.push(saved);saveCategories(rows);closeModal();render();toast('Kategori berhasil disimpan ke database')}catch(e){toast(e.message||'Gagal menyimpan kategori')}})};
+  window.rkEditCategory=function(i){const rows=categories(),old=rows[i];if(!old)return;categoryModal('Edit Kategori',old,async()=>{const f=document.getElementById('rk-category-form');if(!f.reportValidity())return;const fd=new FormData(f),name=fd.get('name').trim();if(rows.some((x,j)=>j!==i&&x.name.toLowerCase()===name.toLowerCase()))return toast('Nama kategori sudah digunakan');try{const saved=await RKStore.saveProductCategory({id:old.id,name,description:fd.get('description').trim()});rows[i]=saved;saveCategories(rows);const ctx=JSON.parse(RKStore.get('rk_tenant_context')||'{}');await RKStore.loadCatalog(ctx.id,RKStore.get('rk_branch_id'));products=JSON.parse(RKStore.get('rk_products')||'[]');closeModal();render();toast('Kategori diperbarui di database')}catch(e){toast(e.message||'Gagal memperbarui kategori')}})};
+  window.rkDeleteCategory=async function(i){const rows=categories(),item=rows[i];if(!item)return;const used=products.some(p=>p.category===item.name);if(used){toast('Kategori masih digunakan produk. Pindahkan produk terlebih dahulu.');return}if(!confirm(`Hapus kategori "${item.name}"?`))return;try{await RKStore.deleteProductCategory(item.id);rows.splice(i,1);saveCategories(rows);render();toast('Kategori dihapus dari database')}catch(e){toast(e.message||'Kategori tidak dapat dihapus')}};
   const priorGeneric=window.genericPage;
   window.genericPage=function(id){if(id==='categories')return rkCategoriesPage();return priorGeneric(id)};
   // Keep category rows available for the first visit, without overwriting existing data.
