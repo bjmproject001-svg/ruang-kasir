@@ -1422,7 +1422,7 @@ window.RK_SUPABASE_CONFIG = {
  function authScreen(){
   $('.app')?.classList.add('rk-auth-hidden');
   let root=$('#rk-auth-screen');if(!root){root=document.createElement('div');root.id='rk-auth-screen';document.body.appendChild(root)}
-  root.innerHTML=`<div class="rk-auth-card"><div class="rk-auth-brand"><span class="rk-auth-mark">R</span><div><b>ruangkasir</b><small>OPERASIONAL BISNIS</small></div></div><div class="rk-auth-copy"><span class="rk-auth-eyebrow">AKSES WORKSPACE</span><h1>Masuk ke Ruang Kasir</h1><p>Gunakan akun Google yang telah didaftarkan dan disetujui oleh pemilik toko.</p></div><button class="rk-google-btn" onclick="rkGoogleSignIn()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#4CAF50" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18z"/><path fill="#1976D2" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.2 11.4-8.2z"/></svg> Lanjutkan dengan Google</button><div class="rk-auth-divider"><span>atau</span></div><button class="rk-demo-btn" onclick="rkDemoEnter()">Buka pratinjau demo</button><p class="rk-auth-note" id="rk-auth-message">Akses produksi memerlukan Google OAuth dan verifikasi email dari penyedia autentikasi.</p><div class="rk-auth-footer">Akses berdasarkan undangan dan peran yang ditetapkan Owner.</div></div>`;
+  root.innerHTML=`<div class="rk-auth-card"><div class="rk-auth-brand"><span class="rk-auth-mark">R</span><div><b>ruangkasir</b><small>OPERASIONAL BISNIS</small></div></div><div class="rk-auth-copy"><span class="rk-auth-eyebrow">AKSES WORKSPACE</span><h1>Masuk ke Ruang Kasir</h1><p>Gunakan akun Google yang telah didaftarkan dan disetujui oleh pemilik toko.</p></div><button class="rk-google-btn" onclick="rkGoogleSignIn()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#4CAF50" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18z"/><path fill="#1976D2" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.2 11.4-8.2z"/></svg> Lanjutkan dengan Google</button><div class="rk-auth-divider"><span>atau</span></div><p class="rk-auth-note" id="rk-auth-message">Akses produksi memerlukan Google OAuth dan verifikasi email dari penyedia autentikasi.</p><div class="rk-auth-footer">Akses berdasarkan undangan dan peran yang ditetapkan Owner.</div></div>`;
  }
  async function googleSignIn(){
   const msg=$('#rk-auth-message');
@@ -1432,7 +1432,7 @@ window.RK_SUPABASE_CONFIG = {
   try{const result=await w.RKAuthProvider.signInWithGoogle();if(result?.redirected)return;const user=result?.user||result;if(!user?.email||user.email_verified!==true&&user.email_confirmed_at==null){msg.textContent='Email Google belum terverifikasi. Verifikasi email terlebih dahulu.';return;}const invite=membership(user.email);if(!invite){msg.textContent='Email ini belum terdaftar sebagai anggota toko. Hubungi Owner untuk mendapatkan undangan.';return;}const rows=get('rk_memberships',[]);const idx=rows.findIndex(x=>x.email===invite.email);if(idx>=0)rows[idx].status='active';put('rk_memberships',rows);setSession({email:user.email,name:user.user_metadata?.full_name||user.name||user.email,role:invite.role,tenantId:invite.tenantId,mode:'provider',verified:true});finishLogin();}
   catch(e){msg.textContent=e?.message||'Login Google gagal. Coba kembali.'}
  }
- function demoEnter(){const demo={email:'demo@ruangkasir.local',name:'Pratinjau Owner',role:'Owner',tenantId:'demo-store',mode:'demo',verified:false};setSession(demo);finishLogin()}
+ function demoEnter(){throw new Error('Mode demo telah dinonaktifkan.');}
  function finishLogin(){ const u=session();if(!u)return;RKStore.set('rk_role_user',JSON.stringify({name:u.name,role:u.role,email:u.email}));$('.app')?.classList.add('rk-auth-hidden');let root=$('#rk-auth-screen');if(!root){root=document.createElement('div');root.id='rk-auth-screen';document.body.appendChild(root)}const desc={Owner:'Pemilik usaha · akses penuh',Admin:'Pengelola operasional · akses terbatas',Kasir:'Petugas transaksi · akses kasir'}[u.role]||'Anggota workspace';root.innerHTML=`<div class="rk-auth-card rk-role-landing"><div class="rk-auth-brand"><span class="rk-auth-mark">R</span><div><b>ruangkasir</b><small>WORKSPACE BERHASIL DITEMUKAN</small></div></div><span class="rk-auth-eyebrow">AKUN TERVERIFIKASI</span><h1>Halo, ${esc(u.name||u.email)}</h1><p>Akun ini terdaftar sebagai <b>${esc(u.role)}</b>. ${esc(desc)}.</p><div class="rk-role-destination"><span>Dashboard tujuan</span><strong>Dashboard ${esc(u.role)}</strong></div><button class="rk-google-btn rk-enter-workspace" onclick="rkEnterWorkspace()">Masuk ke Dashboard ${esc(u.role)}</button><button class="rk-demo-btn" style="margin-top:10px" onclick="rkSignOut()">Keluar dari akun</button></div>`; }
  function enterWorkspace(){ $('#rk-auth-screen')?.remove();$('.app')?.classList.remove('rk-auth-hidden');if(typeof buildNav==='function')buildNav();if(typeof render==='function')render(); }
  function allowed(id){const u=session();if(!u)return false;return (roleAccess[u.role]||[]).includes('*')||(roleAccess[u.role]||[]).includes(id)}
@@ -1456,101 +1456,8 @@ window.RK_SUPABASE_CONFIG = {
  // Restore a verified Supabase session after Google OAuth redirects back.
  async function restoreProviderSession(){try{const user=await w.RKAuthProvider?.getUser?.();if(!user?.email)return;const verified=Boolean(user.email_confirmed_at||user.confirmed_at);if(!verified)return;const invite=membership(user.email);if(!invite)return;const rows=get('rk_memberships',[]),idx=rows.findIndex(x=>x.email===invite.email);if(idx>=0){rows[idx].status='active';put('rk_memberships',rows)}setSession({email:user.email,name:user.user_metadata?.full_name||user.email,role:invite.role,tenantId:invite.tenantId,mode:'provider',verified:true});finishLogin()}catch(e){console.warn('Pemulihan sesi gagal',e)}}
  // Startup gate: never show the workspace without a local session.
- const saved=session();if(saved&&RKStore.get('rk_role_user')){$('.app')?.classList.remove('rk-auth-hidden')}else authScreen();
- if(saved&&$('.app'))$('.app').classList.remove('rk-auth-hidden');
- restoreProviderSession();
+ // Startup is handled by the final Supabase Auth module below; no local/demo session can unlock the app.
 })(window);
-
-</script>
-<script data-source="assets/js/11-role-guard-demo.js">
-/* RUANG KASIR v23 — centralized role guard + selectable role demos.
-   Client-side demo policy only. Production authorization must be enforced by backend/RLS. */
-(function(w,d){
- 'use strict';
- const $=s=>d.querySelector(s);
- const policy={
-  Owner:['*'],
-  Admin:['dashboard','products','pos','transactions','categories','inventory','mutations','shifts','cashflow','expenses','suppliers','purchases','returns','employees','attendance','leave','reports','audit','settings','receipt'],
-  Kasir:['dashboard','pos','transactions','shifts','cashflow','attendance','leave']
- };
- const session=()=>{try{return JSON.parse(RKStore.get('rk_access_session')||'null')}catch(_){return null}};
- const role=()=>session()?.role||'';
- const can=id=>(policy[role()]||[]).includes('*')||(policy[role()]||[]).includes(id);
- const denied=()=>{if(typeof w.toast==='function')w.toast('Akses ditolak. Peran '+(role()||'akun ini')+' tidak memiliki izin.');};
- const routeForAction={
-  productModal:'products',rkEditProduct:'products',rkDeleteProduct:'products',deleteProduct:'products',
-  rkAddCategory:'categories',rkEditCategory:'categories',rkDeleteCategory:'categories',categoryModal:'categories',
-  editStock:'inventory',supplierModal:'suppliers',purchaseModal:'purchases',payPurchase:'purchases',receivePurchase:'purchases',returnModal:'returns',
-  rkSettings:'settings',rkReports:'reports',rkExport:'reports',rkInviteMember:'employees',rkRemoveMember:'employees',
-  rkAttendanceModal:'attendance',rk26AttendanceModal:'attendance',rk26LeaveModal:'leave',rk26DecideLeave:'leave',rkOpenShift:'shifts',rkCloseShift:'shifts',rkShiftCashFlow:'cashflow'
- };
- function filterNav(){
-  const nav=$('#nav');if(!nav)return;
-  nav.querySelectorAll('.navitem').forEach(btn=>{
-   const m=btn.getAttribute('onclick')?.match(/go\(['"]([^'"]+)/);if(!m)return;
-   const ok=can(m[1]);btn.hidden=!ok;btn.setAttribute('aria-hidden',String(!ok));
-  });
-  nav.querySelectorAll('.navlabel').forEach(label=>{
-   let node=label.nextElementSibling,has=false;
-   while(node&&!node.classList.contains('navlabel')){if(node.classList.contains('navitem')&&!node.hidden)has=true;node=node.nextElementSibling;}
-   label.hidden=!has;
-  });
- }
- // Enforce access on navigation and rendering, not merely by hiding sidebar entries.
- if(typeof w.go==='function'){
-  const originalGo=w.go;
-  w.go=function(id){if(!can(id)){denied();return;}return originalGo(id)};
- }
- if(typeof w.render==='function'){
-  const originalRender=w.render;
-  w.render=function(){
-   const active=(d.querySelector('#crumb')?.textContent||'').trim();
-   const currentId=(w.__rkCurrentPage||'');
-   if(currentId&&!can(currentId)){denied();return;}
-   const out=originalRender();filterNav();return out;
-  };
- }
- // Guard direct feature entry points and action handlers as well as menu navigation.
- Object.entries(routeForAction).forEach(([name,id])=>{
-  const fn=w[name];if(typeof fn!=='function')return;
-  w[name]=function(...args){if(!can(id)){denied();return;}return fn.apply(this,args)};
- });
- if(typeof w.genericAction==='function'){const oldGenericAction=w.genericAction;w.genericAction=function(id,...args){if(!can(id)){denied();return;}return oldGenericAction.call(this,id,...args)}}
- // Keep current page identifier in sync for the render guard.
- const oldGo=w.go;
- if(typeof oldGo==='function')w.go=function(id){if(!can(id)){denied();return;}w.__rkCurrentPage=id;return oldGo(id)};
- // Hide inaccessible nav items after the original v22 role-aware builder runs.
- if(typeof w.buildNav==='function'){
-  const oldBuild=w.buildNav;w.buildNav=function(...args){const result=oldBuild.apply(this,args);filterNav();return result};
- }
- // Add three clearly labelled role demos. These are local simulations, not verified accounts.
- function addDemoChoices(){
-  const root=$('#rk-auth-screen');if(!root||root.querySelector('.rk-demo-role-grid'))return;
-  const old=root.querySelector('.rk-demo-btn');if(old)old.remove();
-  const wrap=d.createElement('div');wrap.className='rk-demo-role-grid';
-  wrap.innerHTML='<div class="rk-demo-heading">Pratinjau berdasarkan peran</div>'+[
-   ['Owner','Pemilik · akses penuh'],['Admin','Operasional · akses pengelolaan'],['Kasir','POS · transaksi dan shift']
-  ].map(([r,desc])=>`<button type="button" class="rk-demo-role" onclick="rkDemoEnter('${r}')"><span><b>Demo ${r}</b><small>${desc}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`).join('')+'<p class="rk-demo-disclaimer">Akun demo hanya untuk mencoba tampilan dan pembatasan menu. Bukan autentikasi atau keamanan produksi.</p>';
-  const note=root.querySelector('#rk-auth-message');(note||root.lastElementChild)?.before(wrap);
- }
- w.rkDemoEnter=function(selectedRole='Owner'){
-  const allowed=['Owner','Admin','Kasir'];if(!allowed.includes(selectedRole))selectedRole='Owner';
-  const email={Owner:'demo.owner@ruangkasir.local',Admin:'demo.admin@ruangkasir.local',Kasir:'demo.kasir@ruangkasir.local'}[selectedRole];
-  const demo={email,name:'Pratinjau '+selectedRole,role:selectedRole,tenantId:'demo-store',mode:'demo',verified:false,demoRole:selectedRole};
-  RKStore.set('rk_access_session',JSON.stringify(demo));RKStore.set('rk_role_user',JSON.stringify({name:demo.name,role:demo.role,email:demo.email}));
-  if(typeof w.rkEnterWorkspace==='function')w.rkEnterWorkspace();
-  const app=$('.app');if(app)app.classList.remove('rk-auth-hidden');
-  w.__rkCurrentPage='dashboard';
-  if(typeof w.rkApplyRole==='function')w.rkApplyRole();filterNav();
-  const top=$('.topbar');if(top&&!$('#rk-demo-banner')){const b=d.createElement('div');b.id='rk-demo-banner';b.className='rk-demo-banner';b.textContent='MODE DEMO · '+selectedRole+' · data tersimpan lokal';top.after(b)}
-  if(typeof w.render==='function')w.render();
- };
- const priorSignOut=w.rkSignOut;w.rkSignOut=function(){d.querySelector('#rk-demo-banner')?.remove();w.__rkCurrentPage='';return priorSignOut?.()};
- // Restore the current page marker and ensure an unauthorized deep link falls back safely.
- const s=session();if(s&&policy[s.role]){w.__rkCurrentPage='dashboard';setTimeout(()=>{filterNav();if(typeof w.rkApplyRole==='function')w.rkApplyRole()},0)}
- if($('#rk-auth-screen'))addDemoChoices();
- const observer=new MutationObserver(()=>{if($('#rk-auth-screen'))addDemoChoices()});observer.observe(d.body,{childList:true,subtree:true});
-})(window,document);
 
 </script>
 <script data-source="assets/js/12-sales-returns.js">
@@ -1901,7 +1808,7 @@ window.RK_SUPABASE_CONFIG = {
   .rk-real-card{width:min(100%,480px);background:#fff;border:1px solid #dfebe2;border-radius:22px;padding:26px;box-shadow:0 24px 70px #183d2918}
   .rk-real-brand{display:flex;gap:11px;align-items:center;margin-bottom:22px}.rk-real-mark{width:42px;height:42px;border-radius:13px;background:#168653;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}.rk-real-brand b{font-size:19px}.rk-real-brand small{display:block;color:#829287;font-size:9px;letter-spacing:1.2px}
   .rk-real-tabs{display:flex;gap:5px;background:#f2f7f3;padding:4px;border-radius:11px;margin:15px 0}.rk-real-tabs button{flex:1;border:0;border-radius:8px;padding:10px;background:transparent;color:#64766a;font-weight:700}.rk-real-tabs button.active{background:#fff;color:#176e45;box-shadow:0 2px 8px #173d2b12}
-  .rk-real-card .field{margin:11px 0}.rk-real-card .field label{display:block;font-size:11px;font-weight:700;color:#51675a;margin-bottom:5px}.rk-real-card input{width:100%;min-height:43px;border:1px solid #dce8df;border-radius:9px;padding:10px 12px;font:inherit}.rk-real-card .rk-real-submit{width:100%;justify-content:center;margin-top:10px}.rk-real-note{font-size:11px;line-height:1.6;color:#687b6e;background:#f5faf6;border-radius:10px;padding:11px;margin-top:13px}.rk-real-error{color:#a32e2e;background:#fff2f0}.rk-real-hidden{display:none!important}
+  .rk-real-card .field{margin:11px 0}.rk-real-card .field label{display:block;font-size:11px;font-weight:700;color:#51675a;margin-bottom:5px}.rk-real-card input{width:100%;min-height:43px;border:1px solid #dce8df;border-radius:9px;padding:10px 12px;font:inherit}.rk-real-card .rk-real-submit{width:100%;justify-content:center;margin-top:10px}.rk-real-note{font-size:11px;line-height:1.6;color:#687b6e;background:#f5faf6;border-radius:10px;padding:11px;margin-top:13px}.rk-real-error{color:#a32e2e;background:#fff2f0}.rk-real-hidden{display:none!important}.rk-workspace-list{display:grid;gap:10px;margin:18px 0}.rk-workspace-choice{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px;border:1px solid #dce8df;border-radius:12px;background:#fff;color:#173d2b;cursor:pointer}.rk-workspace-choice:hover{border-color:#168653;background:#f4faf6}.rk-workspace-choice span{display:grid;gap:4px}.rk-workspace-choice small{font-size:11px;color:#718078}.rk-workspace-choice strong{font-size:12px;color:#168653;white-space:nowrap}
   @media(max-width:520px){.rk-real-card{padding:21px 17px}}
   </style>`;
   if(!$('#rk-real-auth-style'))d.head.insertAdjacentHTML('beforeend',authCss);
@@ -1919,43 +1826,85 @@ window.RK_SUPABASE_CONFIG = {
   }
   async function getClient(){if(!w.RKStore?.connectRemote)throw new Error('Data layer belum dimuat.');return w.RKStore.connectRemote(config)}
   function slugify(s){return String(s||'ruang-kasir').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'ruang-kasir'}
+  let workspaceChoices=[];
   async function finishLogin(user){
     const client=await getClient();
-    const {data:members,error:mErr}=await client.from('business_members').select('business_id,role,status').eq('user_id',user.id).eq('status','active');
+    if(!user?.id)throw new Error('Sesi akun tidak valid. Silakan masuk kembali.');
+    const {data:members,error:mErr}=await client.from('business_members')
+      .select('business_id,role,status,business:businesses(id,name,slug)')
+      .eq('user_id',user.id).eq('status','active').order('created_at');
     if(mErr)throw mErr;
-    let membership=members?.[0];
-    if(!membership){
-      const pending=(()=>{try{return JSON.parse(localStorage.getItem('rk_pending_business')||'null')}catch(_){return null}})();
-      if(pending){const {data:businessId,error}=await client.rpc('create_business',{p_business_name:pending.name,p_business_slug:pending.slug,p_branch_name:pending.branch,p_branch_code:'PUSAT'});if(error)throw error;localStorage.removeItem('rk_pending_business');const {data:again,error:e2}=await client.from('business_members').select('business_id,role,status').eq('user_id',user.id).eq('status','active');if(e2)throw e2;membership=again?.[0]}
-      else {
-        authShell(`<h2 style="margin:8px 0">Buat ruang bisnis</h2><p class="muted" style="font-size:12px">Akun sudah terverifikasi. Buat bisnis pertama atau masuk dengan akun anggota yang telah ditambahkan Owner.</p><form id="rk-bootstrap-business"><div class="field"><label>Nama bisnis</label><input name="business" required></div><div class="field"><label>Cabang utama</label><input name="branch" value="Pusat" required></div><button class="btn primary rk-real-submit">Buat bisnis dan lanjutkan</button></form><div id="rk-real-message" class="rk-real-note">Bisnis akan terhubung ke akun Owner ini.</div><button class="btn ghost rk-real-submit" onclick="rkSignOut()">Keluar</button>`);
-        $('#rk-bootstrap-business')?.addEventListener('submit',async ev=>{ev.preventDefault();const fd=new FormData(ev.currentTarget),name=String(fd.get('business')).trim(),branch=String(fd.get('branch')).trim();localStorage.setItem('rk_pending_business',JSON.stringify({name,slug:slugify(name)+'-'+Math.random().toString(36).slice(2,6),branch}));try{await finishLogin(user)}catch(err){authMessage(err.message||'Gagal membuat bisnis.',true)}});return;
-      }
+    let rows=members||[];
+    const pending=(()=>{try{return JSON.parse(localStorage.getItem('rk_pending_business')||'null')}catch(_){return null}})();
+    if(!rows.length&&pending){
+      const {error:createError}=await client.rpc('create_business',{
+        p_business_name:pending.name,
+        p_business_slug:pending.slug,
+        p_branch_name:pending.branch,
+        p_branch_code:'PUSAT'
+      });
+      if(createError)throw createError;
+      localStorage.removeItem('rk_pending_business');
+      const {data:again,error:e2}=await client.from('business_members')
+        .select('business_id,role,status,business:businesses(id,name,slug)')
+        .eq('user_id',user.id).eq('status','active').order('created_at');
+      if(e2)throw e2;
+      rows=again||[];
     }
-    if(!membership)throw new Error('Akun belum menjadi anggota bisnis aktif. Minta Owner menambahkan email ini melalui menu Karyawan.');
-    const {data:business,error:bErr}=await client.from('businesses').select('id,name,slug').eq('id',membership.business_id).single();if(bErr)throw bErr;
-    await w.RKStore.hydrateBusiness(business.id);
-    const {data:branches,error:brErr}=await client.from('branches').select('id,name,code').eq('business_id',business.id).eq('is_active',true).order('created_at').limit(1);if(brErr)throw brErr;if(!branches?.length)throw new Error('Bisnis belum memiliki cabang aktif. Hubungi Owner.');
-    w.RKStore.set('rk_branch_id',branches[0].id);w.RKStore.set('rk_branch_name',branches[0].name);
-    await w.RKStore.loadCatalog(business.id,branches[0].id);
-    await w.RKStore.loadOperationalData();
-    await w.RKStore.loadAttendanceData();
-    localStorage.removeItem('rk_mod_attendance'); localStorage.removeItem('rk_mod_leave');
-    ['rk_demo_accounts','rk_memberships','rk_owner_bootstrapped','rk_demo_permission_matrix','rk_demo_wallet_balance','rk_business_plan'].forEach(k=>localStorage.removeItem(k));
-    w.rkRefreshCoreData?.();
-    const appUser={id:user.id,email:user.email,name:user.user_metadata?.full_name||user.email,role:mapRole(membership.role),tenantId:business.id,businessName:business.name,mode:'supabase',verified:true};
-    write('rk_access_session',appUser);write('rk_role_user',{name:appUser.name,role:appUser.role,email:appUser.email});
-    w.RKTenant?.set({id:business.id,name:business.name});
-    $('#rk-auth-screen')?.remove();$('.app')?.classList.remove('rk-auth-hidden');
-    w.__rkCurrentPage='dashboard';if(typeof w.rkApplyRole==='function')w.rkApplyRole();if(typeof w.buildNav==='function')w.buildNav();
-    const banner=d.createElement('div');banner.id='rk32-session-banner';banner.className='rk32-banner';banner.textContent=`TERHUBUNG · ${appUser.role} · ${business.name}`;$('.topbar')?.after(banner);
-    if(typeof w.render==='function')w.render();
+    if(!rows.length){
+      authShell('<h2 style="margin:8px 0">Akses belum tersedia</h2><p class="muted" style="font-size:12px;line-height:1.7">Email akun ini belum terdaftar sebagai anggota bisnis aktif. Minta Owner menambahkan email yang sama melalui menu Karyawan, lalu masuk kembali.</p><div id="rk-real-message" class="rk-real-note">Peran tidak bisa dipilih sendiri. Hak akses berasal dari data keanggotaan bisnis.</div><button class="btn ghost rk-real-submit" type="button" onclick="rkSignOut()">Keluar</button>');
+      return;
+    }
+    workspaceChoices=rows.filter(x=>x.business?.id);
+    if(!workspaceChoices.length)throw new Error('Data bisnis untuk akun ini tidak ditemukan.');
+    showWorkspaceChoices(user);
   }
+  function showWorkspaceChoices(user){
+    const cards=workspaceChoices.map((m,i)=>{
+      const role=mapRole(m.role),business=m.business?.name||'Bisnis';
+      return '<button type="button" class="rk-workspace-choice" onclick="rkChooseWorkspace('+i+')"><span><b>'+esc(business)+'</b><small>'+esc(role)+' · '+esc(user.email||'')+'</small></span><strong>Masuk →</strong></button>';
+    }).join('');
+    authShell('<span class="rk-auth-eyebrow">AUTENTIKASI BERHASIL</span><h2 style="margin:8px 0">Pilih akses</h2><p class="muted" style="font-size:12px;line-height:1.7">Pilih bisnis dan peran yang sudah ditetapkan Owner untuk email '+esc(user.email||'akun ini')+'. Kamu tidak dapat mengubah peran sendiri.</p><div class="rk-workspace-list">'+cards+'</div><div id="rk-real-message" class="rk-real-note">Akses diambil langsung dari database Ruang Kasir.</div><button class="btn ghost rk-real-submit" type="button" onclick="rkSignOut()">Keluar</button>');
+  }
+  async function chooseWorkspace(index){
+    const membership=workspaceChoices[index];
+    if(!membership)return authMessage('Pilihan bisnis tidak valid. Muat ulang dan coba lagi.',true);
+    try{
+      const client=await getClient(),business=membership.business;
+      const {data:branches,error:brErr}=await client.from('branches')
+        .select('id,name,code').eq('business_id',business.id).eq('is_active',true)
+        .order('created_at').limit(1);
+      if(brErr)throw brErr;
+      if(!branches?.length)throw new Error('Bisnis belum memiliki cabang aktif. Hubungi Owner.');
+      await w.RKStore.hydrateBusiness(business.id);
+      w.RKStore.set('rk_branch_id',branches[0].id);
+      w.RKStore.set('rk_branch_name',branches[0].name);
+      await w.RKStore.loadCatalog(business.id,branches[0].id);
+      await w.RKStore.loadOperationalData();
+      await w.RKStore.loadAttendanceData();
+      ['rk_mod_attendance','rk_mod_leave','rk_demo_accounts','rk_memberships','rk_owner_bootstrapped','rk_demo_permission_matrix','rk_demo_wallet_balance','rk_business_plan'].forEach(k=>localStorage.removeItem(k));
+      w.rkRefreshCoreData?.();
+      const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;const authUser=authData.user;if(!authUser)throw new Error('Sesi berakhir. Silakan masuk kembali.');const appUser={id:authUser.id,email:authUser.email,name:authUser.user_metadata?.full_name||authUser.email||userEmailFallback(),role:mapRole(membership.role),tenantId:business.id,businessName:business.name,mode:'supabase',verified:true};
+      write('rk_access_session',appUser);
+      write('rk_role_user',{name:appUser.name,role:appUser.role,email:appUser.email});
+      w.RKTenant?.set({id:business.id,name:business.name});
+      workspaceChoices=[];
+      $('#rk-auth-screen')?.remove();$('.app')?.classList.remove('rk-auth-hidden');
+      w.__rkCurrentPage='dashboard';if(typeof w.rkApplyRole==='function')w.rkApplyRole();
+      if(typeof w.buildNav==='function')w.buildNav();
+      $('#rk32-session-banner')?.remove();
+      const banner=d.createElement('div');banner.id='rk32-session-banner';banner.className='rk32-banner';
+      banner.textContent='TERHUBUNG · '+appUser.role+' · '+business.name;
+      $('.topbar')?.after(banner);
+      if(typeof w.render==='function')w.render();
+    }catch(err){authMessage(err.message||'Gagal membuka bisnis.',true)}
+  }
+  function userEmailFallback(){return 'Pengguna Ruang Kasir'}
   async function loginSubmit(e){e.preventDefault();const f=new FormData(e.currentTarget);try{const c=await getClient();const {data,error}=await c.auth.signInWithPassword({email:String(f.get('email')).trim().toLowerCase(),password:String(f.get('password'))});if(error)throw error;await finishLogin(data.user)}catch(err){authMessage(err.message||'Gagal masuk.',true)}}
   async function registerSubmit(e){e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get('name')).trim(),email=String(f.get('email')).trim().toLowerCase(),business=String(f.get('business')).trim(),branch=String(f.get('branch')).trim(),password=String(f.get('password'));if(password.length<8)return authMessage('Kata sandi minimal 8 karakter.',true);try{const c=await getClient();localStorage.setItem('rk_pending_business',JSON.stringify({name:business,slug:slugify(business)+'-'+Math.random().toString(36).slice(2,6),branch}));const {data,error}=await c.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){await finishLogin(data.user)}else{authScreen('login','Pendaftaran berhasil. Buka email untuk verifikasi, lalu masuk menggunakan akun tersebut.');}}catch(err){localStorage.removeItem('rk_pending_business');authMessage(err.message||'Pendaftaran gagal.',true)}}
   async function signOut(){const c=w.RKStore.client();try{await w.RKStore.flush();if(c)await c.auth.signOut()}catch(e){console.warn('Sinkronisasi sebelum keluar:',e)}w.RKStore.setBusiness(null);RKStore.remove('rk_access_session');RKStore.remove('rk_role_user');$('#rk32-session-banner')?.remove();authScreen('login','Kamu sudah keluar dari Ruang Kasir.')}
   async function restoreSession(){try{const c=await getClient();const {data,error}=await c.auth.getSession();if(error)throw error;if(data.session){await finishLogin(data.session.user)}else authScreen('login')}catch(err){console.error('Ruang Kasir startup:',err);authScreen('login','Tidak dapat memuat sesi/database: '+(err.message||'Periksa koneksi.'))}}
-  w.rkRealShowAuth=authScreen;w.rkSignOut=signOut;
+  w.rkRealShowAuth=authScreen;w.rkSignOut=signOut;w.rkChooseWorkspace=chooseWorkspace;
   w.rkGoogleSignIn=async()=>{try{const c=await getClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}catch(err){authMessage(err.message,true)}};
   w.rkApplyRole=function(){const s=session();if(!s)return;let slot=$('#rk-user-control');if(!slot){slot=d.createElement('div');slot.id='rk-user-control';$('.top-right')?.appendChild(slot)}slot.className='rk-role-wrap';slot.innerHTML=`<div class="rk-role-trigger"><span class="rk-role-avatar">${esc((s.name||s.email).slice(0,1).toUpperCase())}</span><span class="rk-role-meta"><b>${esc(s.role)}</b><small>${esc(s.email)}</small></span></div><button class="rk-signout" type="button" onclick="rkSignOut()">Keluar</button>`;};
   // Membership changes are authoritative in Supabase; browser-only demo invite flow is disabled.
