@@ -1232,7 +1232,7 @@ window.rkRefreshCoreData = function(){ products=JSON.parse(RKStore.get('rk_produ
   function categories(){
     let rows=JSON.parse(RKStore.get(categoryKey)||'[]');
     if(!rows.length){
-      const names=[...new Set(products.map(p=>p.category).filter(Boolean))];
+      const names=[...new Set(products.map(p=>p.category).filter(name=>name&&name!=='Umum'))];
       rows=names.map((name,i)=>({id:'CAT-'+(i+1),name,description:''}));
       RKStore.set(categoryKey,JSON.stringify(rows));
     }
