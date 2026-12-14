@@ -599,19 +599,21 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
   }
   async function flushRemoteWrites() {
     clearTimeout(flushTimer); flushTimer = null;
-    if (!remoteClient || !activeBusinessId || !pendingWrites.size) return;
+    if (!remoteClient || !activeBusinessId) return;
+    if (!pendingWrites.size) return flushPromise;
     const batch = [...pendingWrites.entries()];
     batch.forEach(([key]) => pendingWrites.delete(key));
     const targetBusinessId=activeBusinessId;
     flushPromise = flushPromise.catch(()=>{}).then(async () => {
       const {data:authData,error:authError}=await remoteClient.auth.getUser();
       if(authError)throw authError;
-      if(!authData?.user)throw new Error('Sesi login berakhir sebelum sinkronisasi selesai.');
-      for(const [record_key,payload] of batch) {
+      if(!authData?.user){batch.forEach(([key,payload])=>pendingWrites.set(key,payload));throw new Error('Sesi login berakhir sebelum sinkronisasi selesai.');}
+      for(let i=0;i<batch.length;i++) {
+        const [record_key,payload]=batch[i];
         const {error}=await remoteClient.from('rk_workspace_records').upsert({
           business_id:targetBusinessId,record_key,payload,updated_by:authData.user.id
         },{onConflict:'business_id,record_key'});
-        if(error){pendingWrites.set(record_key,payload);throw error;}
+        if(error){for(let j=i;j<batch.length;j++)pendingWrites.set(batch[j][0],batch[j][1]);throw error;}
       }
       w.dispatchEvent(new CustomEvent('rk:sync-complete'));
     });
@@ -1767,6 +1769,7 @@ window.RK_SUPABASE_CONFIG = {
   const roles = ['Owner', 'Admin', 'Kasir'];
   const roleModules = {
     Owner: ['*'],
+    Gudang: ['dashboard','products','categories','inventory','mutations','suppliers','purchases','returns'],
     Admin: ['dashboard','pos','transactions','products','categories','inventory','mutations','shifts','cashflow','expenses','suppliers','purchases','returns','employees','attendance','leave','reports','audit','settings','receipt'],
     Kasir: ['dashboard','pos','transactions','shifts','cashflow','attendance','leave']
   };
@@ -1853,7 +1856,7 @@ window.RK_SUPABASE_CONFIG = {
   if(!$('#rk-real-auth-style'))d.head.insertAdjacentHTML('beforeend',authCss);
   let authTab='login';
   const config=w.RK_SUPABASE_CONFIG||{};
-  const mapRole=(r)=>({owner:'Owner',admin:'Admin',manager:'Admin',cashier:'Kasir',kasir:'Kasir'}[String(r||'').toLowerCase()]||'Kasir');
+  const mapRole=(r)=>({owner:'Owner',admin:'Admin',manager:'Admin',cashier:'Kasir',kasir:'Kasir',warehouse:'Gudang'}[String(r||'').toLowerCase()]||null);
   function authShell(content){let root=$('#rk-auth-screen');if(!root){root=d.createElement('div');root.id='rk-auth-screen';d.body.appendChild(root)}root.innerHTML=`<div class="rk-real-card"><div class="rk-real-brand"><span class="rk-real-mark">R</span><div><b>ruangkasir</b><small>SISTEM OPERASIONAL BISNIS</small></div></div>${content}</div>`;$('.app')?.classList.add('rk-auth-hidden')}
   function authMessage(message,error=false){const el=$('#rk-real-message');if(el){el.textContent=message;el.classList.toggle('rk-real-error',error)}}
   function authScreen(tab='login',message=''){
