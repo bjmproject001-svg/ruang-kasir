@@ -747,6 +747,15 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
       const {data,error}=await remoteClient.rpc('pos_update_online_order',{p_business_id:activeBusinessId,p_order_id:orderId,p_status:status,p_payment_status:paymentStatus});
       if(error)throw error;return data;
     },
+    async loadMembers(businessId=activeBusinessId) {
+      if(!remoteClient||!businessId)throw new Error('Sesi bisnis belum siap.');
+      const {data,error}=await remoteClient.rpc('pos_list_employees',{p_business_id:businessId});
+      if(error)throw error;
+      const rows=Array.isArray(data)?data:[];
+      const mapped=rows.map(x=>({id:x.id,userId:x.user_id,email:x.email,role:x.role,status:x.status,permissions:x.permissions||{}}));
+      activeAdapter.set('rk_mod_employees',JSON.stringify(mapped));
+      return mapped;
+    },
     async saveSupplier(row) {
       if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
       const user=(await remoteClient.auth.getUser()).data?.user;if(!user)throw new Error('Sesi login berakhir.');
@@ -1923,7 +1932,7 @@ window.RK_SUPABASE_CONFIG = {
       w.RKStore.set('rk_branch_name',branches[0].name);
       await w.RKStore.loadCatalog(business.id,branches[0].id);
       await w.RKStore.loadOperationalData();
-      await w.RKStore.loadAttendanceData();
+      await w.RKStore.loadAttendanceData();if(['owner','admin','manager'].includes(String(membership.role).toLowerCase()))await w.RKStore.loadMembers(business.id);
       ['rk_mod_attendance','rk_mod_leave','rk_demo_accounts','rk_memberships','rk_owner_bootstrapped','rk_demo_permission_matrix','rk_demo_wallet_balance','rk_business_plan'].forEach(k=>localStorage.removeItem(k));
       w.rkRefreshCoreData?.();
       const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;const authUser=authData.user;if(!authUser)throw new Error('Sesi berakhir. Silakan masuk kembali.');const appUser={id:authUser.id,email:authUser.email,name:authUser.user_metadata?.full_name||authUser.email||userEmailFallback(),role:mapRole(membership.role),tenantId:business.id,businessName:business.name,mode:'supabase',verified:true};
@@ -1950,7 +1959,11 @@ window.RK_SUPABASE_CONFIG = {
   w.rkGoogleSignIn=async()=>{try{const c=await getClient();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}catch(err){authMessage(err.message,true)}};
   w.rkApplyRole=function(){const s=session();if(!s)return;let slot=$('#rk-user-control');if(!slot){slot=d.createElement('div');slot.id='rk-user-control';$('.top-right')?.appendChild(slot)}slot.className='rk-role-wrap';slot.innerHTML=`<div class="rk-role-trigger"><span class="rk-role-avatar">${esc((s.name||s.email).slice(0,1).toUpperCase())}</span><span class="rk-role-meta"><b>${esc(s.role)}</b><small>${esc(s.email)}</small></span></div><button class="rk-signout" type="button" onclick="rkSignOut()">Keluar</button>`;};
   // Membership changes are authoritative in Supabase; browser-only demo invite flow is disabled.
-  w.rkInviteMember=function(){if(role()!=='Owner'&&role()!=='Admin')return denied();openModal('Tambahkan anggota',`<form id="rk-cloud-member"><div class="field"><label>Email akun yang sudah verifikasi</label><input name="email" type="email" required></div><div class="field"><label>Peran</label><select name="role"><option value="cashier">Kasir</option><option value="admin">Admin</option></select></div><button class="btn primary" style="width:100%">Tambahkan anggota</button></form>`,async()=>{const f=new FormData($('#rk-cloud-member'));try{const c=RKStore.client(),s=session();const {error}=await c.rpc('pos_manage_employee',{p_business_id:s.tenantId,p_email:String(f.get('email')).trim().toLowerCase(),p_role:f.get('role'),p_active:true,p_permissions:{}});if(error)throw error;closeModal();render();toast('Anggota berhasil ditambahkan')}catch(e){toast(e.message||'Gagal menambahkan anggota')}})};
+  w.rkRefreshMembers=async()=>{const s=session();if(!s?.tenantId)return[];return RKStore.loadMembers(s.tenantId)};
+  w.rkInviteMember=function(){if(role()!=='Owner'&&role()!=='Admin')return denied();openModal('Tambahkan anggota',`<form id="rk-cloud-member"><div class="field"><label>Email akun yang sudah verifikasi</label><input name="email" type="email" required></div><div class="field"><label>Peran</label><select name="role"><option value="cashier">Kasir</option><option value="admin">Admin</option></select></div><p class="muted">Anggota harus mendaftar dan memverifikasi email yang sama terlebih dahulu.</p><button class="btn primary" style="width:100%">Tambahkan anggota</button></form>`,async()=>{const f=new FormData($('#rk-cloud-member'));try{const c=RKStore.client(),s=session();const {error}=await c.rpc('pos_manage_employee',{p_business_id:s.tenantId,p_email:String(f.get('email')).trim().toLowerCase(),p_role:f.get('role'),p_active:true,p_permissions:{}});if(error)throw error;await w.rkRefreshMembers();closeModal();render();toast('Anggota berhasil ditambahkan')}catch(e){toast(e.message||'Gagal menambahkan anggota')}})};
+  w.rkSetMemberActive=async(userId,email,roleValue,active)=>{if(!['Owner','Admin'].includes(role()))return denied();try{const s=session(),c=RKStore.client(),rows=read('rk_mod_employees',[]),m=rows.find(x=>x.userId===userId);const {error}=await c.rpc('pos_manage_employee',{p_business_id:s.tenantId,p_email:email,p_role:roleValue,p_active:!!active,p_permissions:m?.permissions||{}});if(error)throw error;await w.rkRefreshMembers();render();toast(active?'Anggota diaktifkan kembali':'Akses anggota dinonaktifkan')}catch(e){toast(e.message||'Gagal memperbarui anggota')}};
+  const employeeGeneric=w.genericPage;
+  w.genericPage=function(id){if(id!=='employees')return employeeGeneric.apply(this,arguments);if(!['Owner','Admin'].includes(role()))return '<div class="card panel">Akses ditolak.</div>';const rows=read('rk_mod_employees',[]);const body=rows.map(m=>'<tr><td><b>'+esc(m.email||'—')+'</b></td><td>'+esc(({owner:'Owner',admin:'Admin',manager:'Admin',cashier:'Kasir',warehouse:'Gudang'})[m.role]||m.role)+'</td><td><span class="badge">'+(m.status==='active'?'Aktif':m.status==='suspended'?'Dinonaktifkan':'Menunggu')+'</span></td><td>'+(m.role==='owner'?'Pemilik bisnis':m.status==='active'?'<button class="btn ghost" onclick="rkSetMemberActive(\''+m.userId+'\',\''+esc(m.email)+'\',\''+m.role+'\',false)">Nonaktifkan</button>':'<button class="btn soft" onclick="rkSetMemberActive(\''+m.userId+'\',\''+esc(m.email)+'\',\''+m.role+'\',true)">Aktifkan</button>')+'</td></tr>').join('');return pageHead('Anggota & Akses','Kelola akun yang sudah terverifikasi dan peran akses bisnis.', '<button class="btn primary" onclick="rkInviteMember()">＋ Tambah anggota</button>')+'<div class="card panel"><div class="tablewrap"><table><thead><tr><th>EMAIL</th><th>PERAN</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>'+(body||'<tr><td colspan="4">Belum ada anggota tambahan.</td></tr>')+'</tbody></table></div><p class="muted">Akun dan peran berasal dari Supabase Auth dan business_members, bukan pilihan peran di browser.</p></div>'};
   const existing=session();if(existing?.mode==='supabase'){restoreSession()}else{RKStore.remove('rk_access_session');restoreSession()}
   w.RKFinalization={version:33,mode:'supabase',can,roleModules,authScreen,signOut,audit,restoreSession};
 })(window,document);
