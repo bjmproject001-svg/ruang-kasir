@@ -589,22 +589,35 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
   const remoteKeys = new Set(['rk_products','rk_transactions','rk_categories','rk_mod_categories','rk_mod_suppliers','rk_mod_purchases','rk_mod_employees','rk_mod_expenses','rk_mod_cashflow','rk_mod_mutations','rk_mod_returns','rk_mod_audit','rk_mod_shifts','rk_mod_shift_history','rk_mod_permissions','rk_mod_receipt','rk_mod_settings','rk_online_orders','rk_storefront']);
   const pendingWrites = new Map();
   let flushTimer = null;
+  let flushPromise = Promise.resolve();
   function queueRemoteWrite(key, value) {
     if (!remoteClient || !activeBusinessId || !remoteKeys.has(key)) return;
     let payload; try { payload = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { payload = value; }
     pendingWrites.set(key, payload);
     clearTimeout(flushTimer);
-    flushTimer = setTimeout(async () => {
-      const writes = [...pendingWrites.entries()]; pendingWrites.clear();
-      for (const [record_key, data] of writes) {
-        const { data: authData } = await remoteClient.auth.getUser();
-        if (!authData?.user) continue;
-        const { error } = await remoteClient.from('rk_workspace_records').upsert({ business_id: activeBusinessId, record_key, payload: data, updated_by: authData.user.id }, { onConflict: 'business_id,record_key' });
-        if (error) { console.error('Gagal menyinkronkan '+record_key, error); w.dispatchEvent(new CustomEvent('rk:sync-error',{detail:{key:record_key,message:error.message}})); }
+    flushTimer = setTimeout(() => { flushRemoteWrites().catch(error => console.error('Sinkronisasi Ruang Kasir gagal:', error)); }, 300);
+  }
+  async function flushRemoteWrites() {
+    clearTimeout(flushTimer); flushTimer = null;
+    if (!remoteClient || !activeBusinessId || !pendingWrites.size) return;
+    const batch = [...pendingWrites.entries()];
+    batch.forEach(([key]) => pendingWrites.delete(key));
+    flushPromise = flushPromise.then(async () => {
+      const {data:authData,error:authError}=await remoteClient.auth.getUser();
+      if(authError)throw authError;
+      if(!authData?.user)throw new Error('Sesi login berakhir sebelum sinkronisasi selesai.');
+      for(const [record_key,payload] of batch) {
+        const {error}=await remoteClient.from('rk_workspace_records').upsert({
+          business_id:activeBusinessId,record_key,payload,updated_by:authData.user.id
+        },{onConflict:'business_id,record_key'});
+        if(error){pendingWrites.set(record_key,payload);throw error;}
       }
       w.dispatchEvent(new CustomEvent('rk:sync-complete'));
-    }, 450);
+    });
+    return flushPromise;
   }
+  w.addEventListener('pagehide',()=>{flushRemoteWrites().catch(error=>console.warn('Sinkronisasi tertunda:',error))});
+  w.addEventListener('online',()=>{if(pendingWrites.size)flushRemoteWrites().catch(error=>console.warn('Sinkronisasi tertunda:',error))});
 
   const Store = {
     config: CONFIG,
@@ -626,6 +639,8 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
       return remoteClient;
     },
     client() { return remoteClient; },
+    setBusiness(id) { activeBusinessId=id||null; return activeBusinessId; },
+    flush() { return flushRemoteWrites(); },
     async hydrateBusiness(businessId) {
       if(!remoteClient || !businessId) throw new Error('Sesi bisnis tidak tersedia.');
       activeBusinessId=businessId;
