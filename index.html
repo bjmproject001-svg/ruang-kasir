@@ -654,10 +654,11 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
     },
     async loadCatalog(businessId, branchId) {
       if(!remoteClient || !businessId || !branchId) throw new Error('Konteks bisnis/cabang belum siap.');
-      const {data:rows,error}=await remoteClient.from('products').select('id,name,sku,unit,cost_price,selling_price,minimum_stock,image_path,description,is_active').eq('business_id',businessId).eq('is_active',true).order('name');
+      const {data:rows,error}=await remoteClient.from('products').select('id,name,sku,unit,cost_price,selling_price,minimum_stock,image_path,description,is_active,category_id').eq('business_id',businessId).eq('is_active',true).order('name');
       if(error) throw error;
       const {data:inventory,error:invErr}=await remoteClient.from('product_inventory').select('product_id,quantity').eq('business_id',businessId).eq('branch_id',branchId);if(invErr)throw invErr;const stockById=Object.fromEntries((inventory||[]).map(x=>[x.product_id,Number(x.quantity)]));
-      const catalog=(rows||[]).map(p=>({id:p.id,name:p.name,sku:p.sku,unit:p.unit,cost:Number(p.cost_price||0),costPrice:Number(p.cost_price||0),price:Number(p.selling_price||0),stock:stockById[p.id]||0,minimumStock:Number(p.minimum_stock||0),image:p.image_path||'',description:p.description||'',category:'Umum'}));
+      const {data:categoryRows,error:categoryError}=await remoteClient.from('product_categories').select('id,name').eq('business_id',businessId);if(categoryError)throw categoryError;const categoryById=Object.fromEntries((categoryRows||[]).map(x=>[x.id,x.name]));
+      const catalog=(rows||[]).map(p=>({id:p.id,name:p.name,sku:p.sku,unit:p.unit,cost:Number(p.cost_price||0),costPrice:Number(p.cost_price||0),price:Number(p.selling_price||0),stock:stockById[p.id]||0,minimumStock:Number(p.minimum_stock||0),image:p.image_path||'',description:p.description||'',category:categoryById[p.category_id]||'Umum'}));
       const {data:settings,error:settingsErr}=await remoteClient.from('pos_settings').select('store_name,tax_rate,currency').eq('business_id',businessId).maybeSingle();if(settingsErr)throw settingsErr;if(settings){const cfg=safeParse(activeAdapter.get('rk_settings'),{} )||{};cfg.store=settings.store_name||cfg.store;cfg.tax=Number(settings.tax_rate||0);cfg.currency=settings.currency||'IDR';activeAdapter.set('rk_settings',JSON.stringify(cfg));}
       activeAdapter.set('rk_products',JSON.stringify(catalog));
       const {data:sales,error:sErr}=await remoteClient.from('sales').select('id,invoice_number,created_at,subtotal,discount_amount,tax_amount,total_amount,payment_method,paid_amount,change_amount,cashier_email').eq('business_id',businessId).eq('branch_id',branchId).order('created_at',{ascending:false}).limit(500);
@@ -677,8 +678,19 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
     },
     async saveProduct(product) {
       if(!remoteClient || !activeBusinessId || !Store.get('rk_branch_id')) throw new Error('Cabang belum dipilih.');
-      const {data,error}=await remoteClient.rpc('rk_save_product',{p_business_id:activeBusinessId,p_branch_id:Store.get('rk_branch_id'),p_product_id:product.id||null,p_name:product.name,p_sku:product.sku||('SKU-'+Date.now()),p_unit:product.unit||'pcs',p_cost_price:Number(product.cost||product.costPrice||0),p_selling_price:Number(product.price||0),p_minimum_stock:Number(product.minimumStock||0),p_quantity:Number(product.stock||0),p_description:product.description||''});
-      if(error)throw error;return data;
+      let categoryId=null;
+      const categoryName=String(product.category||'').trim();
+      if(categoryName&&categoryName!=='Umum'){
+        const {data:existing,error:findError}=await remoteClient.from('product_categories').select('id').eq('business_id',activeBusinessId).eq('name',categoryName).maybeSingle();
+        if(findError)throw findError;
+        if(existing)categoryId=existing.id;
+        else {const {data:created,error:createError}=await remoteClient.from('product_categories').insert({business_id:activeBusinessId,name:categoryName}).select('id').single();if(createError)throw createError;categoryId=created.id;}
+      }
+      const {data:id,error}=await remoteClient.rpc('rk_save_product',{p_business_id:activeBusinessId,p_branch_id:Store.get('rk_branch_id'),p_product_id:product.id||null,p_name:product.name,p_sku:product.sku||('SKU-'+Date.now()),p_unit:product.unit||'pcs',p_cost_price:Number(product.cost||product.costPrice||0),p_selling_price:Number(product.price||0),p_minimum_stock:Number(product.minimumStock||0),p_quantity:Number(product.stock||0),p_description:product.description||''});
+      if(error)throw error;
+      const {error:updateError}=await remoteClient.from('products').update({category_id:categoryId,image_path:product.image||null}).eq('business_id',activeBusinessId).eq('id',id);
+      if(updateError)throw updateError;
+      return id;
     },
     async adjustStock(productId,quantity,reason='Penyesuaian stok') {
       if(!remoteClient || !activeBusinessId || !Store.get('rk_branch_id')) throw new Error('Sesi bisnis/cabang belum siap.');
@@ -1233,8 +1245,8 @@ window.rkRefreshCoreData = function(){ products=JSON.parse(RKStore.get('rk_produ
       try{image=await compressImage(fd.get('image'))}catch(e){toast(e.message);return}
       const price=Number(fd.get('price')),stock=Number(fd.get('stock'));
       if(price<0||stock<0){toast('Harga dan stok tidak boleh negatif');return}
-      products.push({id:'PRD-'+String(Date.now()).slice(-7),name:fd.get('name').trim(),price,stock,costPrice:fd.get('costPrice')===''?null:Number(fd.get('costPrice')),category:fd.get('category'),image});
-      save();closeModal();render();toast('Produk berhasil ditambahkan');
+      const id=await RKStore.saveProduct({name:fd.get('name').trim(),sku:'SKU-'+Date.now(),price,stock,costPrice:fd.get('costPrice')===''?0:Number(fd.get('costPrice')),category:fd.get('category'),image,description:fd.get('description')||''});
+      const ctx=JSON.parse(RKStore.get('rk_tenant_context')||'{}');await RKStore.loadCatalog(ctx.id,RKStore.get('rk_branch_id'));products=JSON.parse(RKStore.get('rk_products')||'[]');transactions=JSON.parse(RKStore.get('rk_transactions')||'[]');closeModal();render();toast('Produk berhasil disimpan ke database');
     });
     bindImagePreview();
   };
@@ -1246,8 +1258,8 @@ window.rkRefreshCoreData = function(){ products=JSON.parse(RKStore.get('rk_produ
       try{if(fd.get('image')?.size)image=await compressImage(fd.get('image'))}catch(e){toast(e.message);return}
       const price=Number(fd.get('price')),stock=Number(fd.get('stock'));
       if(price<0||stock<0){toast('Harga dan stok tidak boleh negatif');return}
-      products[index]={...existing,name:fd.get('name').trim(),price,stock,costPrice:fd.get('costPrice')===''?null:Number(fd.get('costPrice')),category:fd.get('category'),image};
-      save();closeModal();render();toast('Produk berhasil diperbarui');
+      await RKStore.saveProduct({id:existing.id,name:fd.get('name').trim(),sku:existing.sku||('SKU-'+Date.now()),price,stock,costPrice:fd.get('costPrice')===''?0:Number(fd.get('costPrice')),category:fd.get('category'),image,description:fd.get('description')||existing.description||''});
+      const ctx=JSON.parse(RKStore.get('rk_tenant_context')||'{}');await RKStore.loadCatalog(ctx.id,RKStore.get('rk_branch_id'));products=JSON.parse(RKStore.get('rk_products')||'[]');transactions=JSON.parse(RKStore.get('rk_transactions')||'[]');closeModal();render();toast('Produk berhasil diperbarui di database');
     });
     bindImagePreview();
   };
