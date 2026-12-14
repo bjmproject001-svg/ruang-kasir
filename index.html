@@ -704,27 +704,33 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
     async loadOperationalData() {
       if(!remoteClient || !activeBusinessId) throw new Error('Sesi bisnis belum siap.');
       const branchId=Store.get('rk_branch_id');
-      const [suppliersRes,purchasesRes,expensesRes,shiftsRes,cashRes]=await Promise.all([
+      const [suppliersRes,purchasesRes,expensesRes,shiftsRes,cashRes,onlineOrdersRes]=await Promise.all([
         remoteClient.from('suppliers').select('id,name,phone,email,address,notes,is_active').eq('business_id',activeBusinessId).eq('is_active',true).order('name'),
         remoteClient.from('purchases').select('id,request_id,branch_id,supplier_id,purchase_number,status,payment_status,subtotal,paid_amount,note,purchased_at').eq('business_id',activeBusinessId).eq('branch_id',branchId).order('purchased_at',{ascending:false}).limit(300),
         remoteClient.from('expenses').select('id,amount,payment_method,expense_date,description,created_at,category_id').eq('business_id',activeBusinessId).eq('branch_id',branchId).order('expense_date',{ascending:false}).limit(500),
         remoteClient.from('cashier_shifts').select('id,branch_id,cashier_id,opening_cash,counted_cash,expected_cash,cash_difference,opening_note,closing_note,status,opened_at,closed_at').eq('business_id',activeBusinessId).eq('branch_id',branchId).order('opened_at',{ascending:false}).limit(100),
-        remoteClient.from('shift_cash_movements').select('id,shift_id,movement_type,amount,reason,created_at').eq('business_id',activeBusinessId).order('created_at',{ascending:false}).limit(500)
+        remoteClient.from('shift_cash_movements').select('id,shift_id,movement_type,amount,reason,created_at').eq('business_id',activeBusinessId).order('created_at',{ascending:false}).limit(500),
+        remoteClient.from('online_orders').select('id,branch_id,order_number,customer_name,customer_phone,fulfillment_method,delivery_address,customer_note,status,subtotal,delivery_fee,total_amount,payment_method,payment_status,created_at').eq('business_id',activeBusinessId).eq('branch_id',branchId).order('created_at',{ascending:false}).limit(300)
       ]);
-      for(const r of [suppliersRes,purchasesRes,expensesRes,shiftsRes,cashRes])if(r.error)throw r.error;
+      for(const r of [suppliersRes,purchasesRes,expensesRes,shiftsRes,cashRes,onlineOrdersRes])if(r.error)throw r.error;
       const purchaseIds=(purchasesRes.data||[]).map(x=>x.id);
-      const [itemsRes,paymentsRes,categoriesRes,purchaseReturnsRes,purchaseReturnItemsRes]=await Promise.all([
+      const onlineOrderIds=(onlineOrdersRes.data||[]).map(x=>x.id);
+      const [itemsRes,paymentsRes,categoriesRes,purchaseReturnsRes,purchaseReturnItemsRes,onlineItemsRes]=await Promise.all([
         purchaseIds.length?remoteClient.from('purchase_items').select('id,purchase_id,product_id,product_name,quantity,returned_quantity,unit_cost,line_total').in('purchase_id',purchaseIds):Promise.resolve({data:[],error:null}),
         purchaseIds.length?remoteClient.from('purchase_payments').select('purchase_id,amount,payment_method,paid_at,note').in('purchase_id',purchaseIds):Promise.resolve({data:[],error:null}),
         remoteClient.from('expense_categories').select('id,name').eq('business_id',activeBusinessId),
         remoteClient.from('purchase_returns').select('id,purchase_id,return_number,reason,refund_amount,refund_method,created_at').eq('business_id',activeBusinessId).eq('branch_id',branchId).order('created_at',{ascending:false}).limit(300),
-        remoteClient.from('purchase_return_items').select('return_id,product_name,quantity').eq('business_id',activeBusinessId).limit(1000)
+        remoteClient.from('purchase_return_items').select('return_id,product_name,quantity').eq('business_id',activeBusinessId).limit(1000),
+        onlineOrderIds.length?remoteClient.from('online_order_items').select('order_id,product_id,product_name,quantity,unit_price,line_total').in('order_id',onlineOrderIds):Promise.resolve({data:[],error:null})
       ]);
-      for(const r of [itemsRes,paymentsRes,categoriesRes,purchaseReturnsRes,purchaseReturnItemsRes])if(r.error)throw r.error;
+      for(const r of [itemsRes,paymentsRes,categoriesRes,purchaseReturnsRes,purchaseReturnItemsRes,onlineItemsRes])if(r.error)throw r.error;
       const supplierById=Object.fromEntries((suppliersRes.data||[]).map(x=>[x.id,x]));
       const itemsByPurchase={};(itemsRes.data||[]).forEach(x=>(itemsByPurchase[x.purchase_id]??=[]).push({purchaseItemId:x.id,productId:x.product_id,productName:x.product_name,qty:Number(x.quantity),returnedQty:Number(x.returned_quantity||0),cost:Number(x.unit_cost)}));
       const paymentByPurchase={};(paymentsRes.data||[]).forEach(x=>paymentByPurchase[x.purchase_id]=(paymentByPurchase[x.purchase_id]||0)+Number(x.amount));
       const purchases=(purchasesRes.data||[]).map(x=>({id:x.id,cloudId:x.id,requestId:x.request_id,supplierId:x.supplier_id,supplier:supplierById[x.supplier_id]?.name||'Supplier',invoice:x.purchase_number,date:String(x.purchased_at||'').slice(0,10),items:itemsByPurchase[x.id]||[],total:Number(x.subtotal),paid:Number(x.paid_amount),balance:Math.max(0,Number(x.subtotal)-Number(x.paid_amount)),paymentStatus:x.payment_status==='paid'?'Lunas':x.payment_status==='partial'?'Sebagian':'Belum dibayar',status:x.status==='returned'?'Diretur':x.status==='partially_returned'?'Sebagian diretur':'Diterima',note:x.note||'',createdAt:x.purchased_at}));
+      const onlineItemsByOrder={};(onlineItemsRes.data||[]).forEach(x=>(onlineItemsByOrder[x.order_id]??=[]).push({id:x.product_id,name:x.product_name,qty:Number(x.quantity),price:Number(x.unit_price)}));
+      const onlineOrders=(onlineOrdersRes.data||[]).map(x=>({id:x.order_number,cloudId:x.id,createdAt:x.created_at,source:'online',customer:{name:x.customer_name,phone:x.customer_phone,address:x.delivery_address,note:x.customer_note},items:onlineItemsByOrder[x.id]||[],subtotal:Number(x.subtotal),deliveryFee:Number(x.delivery_fee),total:Number(x.total_amount),paymentMethod:x.payment_method==='cod'?'COD':'Bayar di toko',paymentStatus:x.payment_status==='paid'?'paid':'unpaid',orderStatus:({pending:'new',confirmed:'processing',preparing:'processing',ready:'shipping',completed:'completed',cancelled:'cancelled'})[x.status]||x.status,fulfillmentMethod:x.fulfillment_method}));
+      activeAdapter.set('rk_online_orders',JSON.stringify(onlineOrders));
       const categories=categoriesRes.data||[];
       const expenses=(expensesRes.data||[]).map(x=>({id:x.id,amount:Number(x.amount),method:({cash:'Tunai',transfer:'Transfer Bank',qris:'QRIS',other:'Lainnya'})[x.payment_method]||x.payment_method,dateISO:x.expense_date,createdAt:x.created_at,note:x.description,category:categories.find(c=>c.id===x.category_id)?.name||'Operasional',reference:'',cloudId:x.id}));
       const shifts=(shiftsRes.data||[]);
@@ -733,6 +739,11 @@ body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparen
       activeAdapter.set('rk_active_shift',active?JSON.stringify({id:active.id,opening:Number(active.opening_cash),cashier:'Kasir',startedAt:active.opened_at,cashSales:0,cloud:true}):'null');
       activeAdapter.set('rk_shift_history',JSON.stringify(shifts.filter(x=>x.status==='closed').map(x=>({id:x.id,cashier:'Kasir',startedAt:x.opened_at,endedAt:x.closed_at,opening:Number(x.opening_cash),counted:Number(x.counted_cash||0),difference:Number(x.cash_difference||0)}))));
       return {suppliers:suppliersRes.data||[],purchases,expenses,shifts};
+    },
+    async updateOnlineOrder(orderId,status,paymentStatus=null) {
+      if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
+      const {data,error}=await remoteClient.rpc('pos_update_online_order',{p_business_id:activeBusinessId,p_order_id:orderId,p_status:status,p_payment_status:paymentStatus});
+      if(error)throw error;return data;
     },
     async saveSupplier(row) {
       if(!remoteClient||!activeBusinessId)throw new Error('Sesi bisnis belum siap.');
