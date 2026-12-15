@@ -1,0 +1,67 @@
+/* Extracted stylesheet segment 13; order is intentional. */
+/* Global component pass: precise touch targets, restrained controls, clean navigation. */
+:root{--rk-ink:#203a32;--rk-muted:#82938c;--rk-green:#16866b;--rk-green-strong:#117456;--rk-soft:#f1f7f3;--rk-line:#e7eeea;--rk-shadow:0 4px 12px rgba(0,0,0,.045)}
+button{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(22,134,107,.2);outline-offset:2px}
+/* Hamburger: plain, standard three equal rounded strokes; no colored tile. */
+.hamb,.hamb:hover,.hamb:active{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;display:flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:#29483d!important}
+.rk-hamb-lines{width:22px!important;height:16px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important}
+.rk-hamb-lines i{display:block!important;width:22px!important;height:0!important;min-height:0!important;border-top:2px solid currentColor!important;border-radius:999px!important;background:none!important;opacity:1;transform-origin:center;transition:transform .22s ease,opacity .16s ease!important}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:first-child{transform:translateY(7px) rotate(45deg)!important}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:nth-child(2){opacity:0!important;transform:scaleX(.5)!important}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:last-child{transform:translateY(-7px) rotate(-45deg)!important}
+/* Header controls all share a finger-friendly hit area. */
+.topbar{min-height:72px;padding-left:clamp(14px,2.4vw,30px);padding-right:clamp(14px,2.4vw,30px)}
+.iconbtn{width:48px!important;height:48px!important;min-width:48px;min-height:48px;border:0!important;border-radius:12px!important;background:#f3f5f4!important;color:#315548!important;box-shadow:var(--rk-shadow)!important;display:inline-grid;place-items:center}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn:active,.rk-role-trigger:active{transform:scale(.97)}
+.rk-role-trigger{min-height:48px!important;min-width:120px;padding:6px 12px!important;border:1px solid #e6ece8!important;border-radius:12px!important;background:#fff!important;box-shadow:var(--rk-shadow)!important;gap:10px!important}
+.rk-role-avatar{width:32px!important;height:32px!important;border-radius:10px!important}
+.rk-role-trigger svg{width:15px!important;height:15px!important;stroke-width:1.8!important}
+/* Sidebar: remove decorative icon tiles and keep active state inset from edges. */
+.sidebar{padding-left:14px!important;padding-right:14px!important}
+.navlabel{font-size:9px!important;letter-spacing:1.45px!important;color:#a0ada7!important;font-weight:700!important;padding:18px 13px 8px!important}
+.navitem{min-height:46px!important;margin:3px 5px!important;width:calc(100% - 10px)!important;padding:10px 13px!important;border-radius:11px!important;color:#687d73!important;gap:13px!important;font-size:13px!important;background:transparent!important;box-shadow:none!important}
+.navitem .ico{width:20px!important;min-width:20px!important;height:20px!important;display:inline-flex!important;align-items:center;justify-content:center;background:transparent!important;border-radius:0!important;color:#668477!important;font-size:17px!important;line-height:1}
+.navitem.active{background:#edf6f1!important;color:#176e53!important;box-shadow:inset 3px 0 0 #16866b!important;font-weight:700!important}
+.navitem.active .ico{color:#16866b!important}
+.navitem:hover{background:#f5f8f6!important;transform:none!important}
+/* Buttons: primary, secondary and icon actions follow one visual language. */
+.btn{min-height:44px;padding:10px 16px;border-radius:11px;font-size:13px;font-weight:650;box-shadow:none}
+.btn.primary{background:#16866b;color:#fff;box-shadow:0 4px 10px rgba(22,134,107,.13)}
+.btn.primary:hover{background:#117456}
+.btn.soft{background:#edf6f1;color:#176e53;border:1px solid transparent}
+.btn.ghost{background:#fff;color:#176e53;border:1px solid #e2ebe5}
+.btn.danger{background:#fff2f1;color:#b84e48}
+/* Dashboard selectors should read as compact action controls, not form fields. */
+.select{appearance:none;-webkit-appearance:none;min-height:44px!important;min-width:142px;padding:0 38px 0 14px!important;border:1px solid #e5ece8!important;border-radius:11px!important;background-color:#f7f9f8!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%235d796d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;color:#456358!important;font-size:12px!important;font-weight:600;cursor:pointer;box-shadow:none!important}
+.panelhead .btn.ghost{min-height:44px!important;border-radius:999px!important;padding:0 16px!important;color:#16866b!important;font-weight:700!important;background:#f5faf7!important;border-color:#e7f0ea!important}
+.search{min-height:44px!important;border-radius:11px!important;background:#f5f7f6!important}
+/* Consistent rhythm and restrained surfaces across dashboard panels. */
+.content{max-width:1580px}
+.card{box-shadow:0 4px 12px rgba(0,0,0,.035)!important;border-color:#e8eeea!important}
+.panel{border-radius:18px!important}
+.panelhead{margin-bottom:18px}
+.panelhead h3{color:#203a32;font-weight:700}
+.panelhead p{color:#87968f}
+.quicktile{min-height:116px!important;border:1px solid #e8eeea!important;border-radius:14px!important;box-shadow:0 3px 10px rgba(0,0,0,.025)!important}
+.quicktile span{background:#f0f6f2!important;color:#16866b!important}
+/* Drawer and page remain usable on narrow screens. */
+@media(max-width:760px){
+ .topbar{height:68px!important;min-height:68px!important;padding:0 12px!important;gap:8px}
+ .top-left{gap:7px!important;min-width:0}
+ .hamb{display:flex!important;flex:0 0 48px}
+ .crumb{font-size:11px;white-space:nowrap}
+ .top-right{gap:7px!important}
+ .top-right .iconbtn{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+ .top-right .search{display:none}
+ .rk-role-trigger{min-width:48px!important;width:auto;min-height:44px!important;padding:5px 8px!important}
+ .rk-role-avatar{width:30px!important;height:30px!important}
+ .rk-role-menu{right:0;max-width:calc(100vw - 28px)}
+ .navitem{min-height:48px!important}
+ .select{min-width:132px;max-width:46vw}
+ .panelhead{align-items:center}
+ .panelhead .btn.ghost{min-height:42px!important;padding:0 13px!important}
+}
+@media(max-width:390px){.topbar{padding:0 8px!important}.crumb{font-size:10px}.top-right{gap:4px!important}.top-right .iconbtn{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}.hamb{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}.rk-role-trigger{min-width:44px!important}}
+@media(prefers-reduced-motion:reduce){.hamb .rk-hamb-lines i,.btn,.iconbtn{transition:none!important}}

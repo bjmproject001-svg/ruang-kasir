@@ -1,0 +1,5 @@
+/* v25 finance module refinements */
+.rk-v25-check{display:flex;align-items:flex-start;gap:10px;margin:14px 0 18px;color:var(--muted,#718078);font-size:13px;line-height:1.5}
+.rk-v25-check input{width:17px;height:17px;flex:0 0 17px;margin-top:1px;accent-color:var(--green,#168653)}
+.rk-v25-report-note{margin:14px 2px;color:var(--muted,#718078);font-size:12px;line-height:1.65}
+@media print{.sidebar,.topbar,.pagehead button,.toolbar button,.rk-signout{display:none!important}.app,.main,.content{width:100%!important;margin:0!important;padding:0!important}.card{break-inside:avoid;box-shadow:none!important}}

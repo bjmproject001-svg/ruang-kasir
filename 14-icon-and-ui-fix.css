@@ -1,0 +1,20 @@
+/* Postly — clean SVG icon system and modern touch controls */
+:root{--font-ui:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{font-family:var(--font-ui)!important;-webkit-tap-highlight-color:transparent}
+.hamb,.hamb:hover,.hamb:focus-visible,.hamb:active{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:none;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:#29483d!important;transform:none}
+.hamb svg{width:24px!important;height:24px!important;display:block;stroke-width:1.8!important}
+.hamb:focus-visible,.iconbtn:focus-visible,.navitem:focus-visible{outline:2px solid #269b64;outline-offset:2px}
+.ico{width:22px!important;height:22px!important;flex:0 0 22px;display:grid!important;place-items:center;color:currentColor;font-size:0!important}
+.ico svg{width:20px;height:20px;display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.navitem{min-height:44px;padding:10px 13px!important;margin:3px 7px!important;width:calc(100% - 14px)!important;border-radius:11px!important;gap:12px!important}
+.navitem.active{background:#edf7f0!important;color:#176b46!important;box-shadow:inset 3px 0 0 #168653;font-weight:600}
+.navlabel{font-size:10px!important;letter-spacing:1.25px!important;font-weight:600!important;color:#98a89e!important;padding-left:14px!important}
+.topbar{align-items:center}.top-left,.top-right{align-items:center;gap:12px!important}
+.top-right .iconbtn{width:48px!important;height:48px!important;min-width:48px;min-height:48px;border:0!important;border-radius:12px!important;background:#f3f5f4!important;box-shadow:0 2px 8px rgba(20,55,37,.045)!important;color:#365346!important}
+.top-right .iconbtn svg{width:21px!important;height:21px!important;stroke-width:1.7!important}
+.btn{border-radius:9px!important;font-weight:600!important;min-height:42px}
+.btn.primary{background:#168653!important;box-shadow:0 3px 9px rgba(22,134,83,.14)!important}
+.btn.ghost{border:1px solid #e7eee9!important;background:#fff!important}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+@media(max-width:760px){.hamb{display:inline-flex!important}.topbar{padding:0 14px!important}.top-left{gap:10px!important}.top-right{gap:6px!important}.top-right .iconbtn{width:44px!important;height:44px!important;min-width:44px;min-height:44px}.crumb{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.hamb,.navitem,.btn,.iconbtn{transition:none!important}}

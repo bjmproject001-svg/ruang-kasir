@@ -1,0 +1,7 @@
+/* Supplier and procurement workflow */
+.rk-purchase-line{border:1px solid var(--line,#e5ece7);border-radius:12px;padding:12px;margin:8px 0;background:#fbfdfb}
+.rk-line-product{display:flex;gap:8px;align-items:center}.rk-line-product select{flex:1;min-width:0}.rk-line-remove{white-space:nowrap}
+.rk-line-fields{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:9px}.rk-line-fields label{display:grid;gap:5px;color:#718078;font-size:11px;font-weight:600}.rk-line-fields input,.rk-line-product select{width:100%;min-height:40px;border:1px solid #dfe8e2;border-radius:9px;padding:8px 10px;background:#fff;color:#23352b;font:inherit;font-size:12px}
+.purchase-total-row{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;margin:8px 0;border-top:1px solid #e7eee9;border-bottom:1px solid #e7eee9;color:#52645a;font-size:13px}.purchase-total-row strong{font-size:18px;color:#167447}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;background:#f7faf8;border-radius:12px}.detail-grid div{display:grid;gap:4px;min-width:0}.detail-grid small{font-size:10px;color:#829188}.detail-grid b{font-size:12px;overflow-wrap:anywhere}.purchase-detail h4{margin:18px 0 8px;font-size:13px}.purchase-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.purchase-actions .btn{flex:1;justify-content:center;min-width:130px}
+@media(max-width:560px){.rk-line-fields{grid-template-columns:1fr 1fr}.detail-grid{gap:10px}.purchase-actions{display:grid}.purchase-actions .btn{width:100%}}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5faf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Postly">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<title>Postly</title>
+<meta name="description" content="Postly — aplikasi kasir dan operasional bisnis.">
+<link rel="preload" href="assets/css/postly-v42.bundle.css" as="style">
+<link rel="stylesheet" href="assets/css/postly-v42.bundle.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">P</div><div><strong>Postly</strong><small>OPERASIONAL BISNIS</small></div></div><div class="navscroll" id="nav"></div><div class="sidebarfoot"><div class="storemini"><div class="avatar">P</div><div><b>Usaha Saya</b><small>Workspace bisnis</small></div></div></div></aside><div class="mobileveil" id="veil" onclick="toggleNav()"></div>
+<main class="main"><header class="topbar"><div class="top-left"><button class="hamb" type="button" onclick="toggleNav()" aria-label="Buka navigasi" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="crumb">Postly <span style="padding:0 7px;color:#b5c4ba">/</span><b id="crumb">Dashboard</b></div></div><div class="top-right"><input class="search" placeholder="⌕  Cari menu atau transaksi" oninput="globalSearch(this.value)"><button class="iconbtn rk-notify" aria-label="Notifikasi" title="Notifikasi" onclick="toast('Tidak ada notifikasi baru')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i class="dot"></i></button><button class="iconbtn rk-help" aria-label="Bantuan" title="Bantuan" onclick="toast('Pusat bantuan Postly')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.2 1.1-2 1.4-2 3M12 17.5v.1"/></svg></button></div></header><section class="content" id="view"></section></main></div>
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="assets/js/07-data-foundation.js"></script>
+<script src="assets/js/01-app-core.js"></script>
+<script src="assets/js/02-header-and-navigation.js"></script>
+
+
+<script src="assets/js/03-dashboard-view.js"></script>
+
+
+
+<script src="assets/js/04-module-enhancements.js"></script>
+
+<script src="assets/js/05-final-polish.js"></script>
+<script src="assets/js/06-catalog-enhancements.js"></script>
+<script src="assets/js/08-procurement-workflow.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/rk-config.js"></script>
+<script src="assets/js/10-auth-provider.js"></script>
+<script src="assets/js/09-access-and-shifts.js"></script>
+<script src="assets/js/11-role-guard.js"></script>
+<script src="assets/js/12-sales-returns.js"></script>
+<script src="assets/js/13-finance-workflows.js"></script>
+<script src="assets/js/14-attendance-workflows.js"></script>
+<script src="assets/js/15-attendance-reports.js"></script>
+<script src="assets/js/16-store-and-receipt-settings.js"></script>
+<script src="assets/js/17-employee-profiles.js"></script>
+<script src="assets/js/18-platform-completion.js"></script>
+<script src="assets/js/19-authentication.js"></script>
+<script src="assets/js/20-online-checkout.js"></script>
+<script src="assets/js/21-supabase-backend.js"></script>
+<script src="assets/js/22-offline-sync.js"></script>
+
+
+
+
+<script>
+// Service worker keeps the app shell available for repeat visits and offline launch.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+      console.warn('Postly: service worker gagal didaftarkan.', error);
+    });
+  });
+}
+</script>
+</body></html>

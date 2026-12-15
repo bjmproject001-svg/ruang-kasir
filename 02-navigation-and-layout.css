@@ -1,0 +1,20 @@
+/* Extracted stylesheet segment 2; order is intentional. */
+/* POSTLY V6 — responsive navigation and complete visual language */
+.hamb{width:42px;height:42px;min-width:42px;display:none;position:relative;border:1px solid #e3eee6;background:#f1f8f3;border-radius:13px;padding:0;align-items:center;justify-content:center;color:#17432f}
+.hamb:before,.hamb:after{content:"";position:absolute;width:17px;height:2px;background:#17432f;border-radius:3px;left:12px;transition:.2s}
+.hamb:before{transform:translateY(-5px);box-shadow:0 5px 0 #17432f}.hamb:after{transform:translateY(5px);width:11px}
+@media(max-width:760px){.hamb{display:inline-flex}.top-left{gap:10px}.crumb{font-size:12px}.topbar{padding:0 14px}.top-right .iconbtn{width:36px;height:36px}}
+@media(min-width:761px){.hamb{display:none}}
+.sidebar{width:264px;padding:25px 17px}.main{margin-left:264px}
+.navitem{min-height:43px;font-size:13px;font-weight:600;gap:13px;color:#587365}
+.navitem .ico{width:22px;height:22px;flex:0 0 22px;border-radius:8px;background:#f1f7f3;display:grid;place-items:center;font-size:13px;color:#39835b}
+.navitem.active .ico{background:#d8f1e1;color:#137746}
+.navlabel{padding-top:18px;padding-bottom:8px}
+.sidebarfoot{padding-top:17px}.brandmark{font-size:0}.brandmark:after{content:'R';font:700 21px Manrope;color:white}
+.empty-designed{min-height:270px;border-radius:20px}.empty-art{width:166px;flex-basis:166px;height:148px}.empty-copy b{font-size:18px}.empty-copy p{font-size:13px}
+.quicktile{min-height:112px;border:1px solid #e7efe9;border-radius:17px;background:linear-gradient(145deg,#fff,#fbfefc);color:#193b2b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:.2s}
+.quicktile:hover{border-color:#a9d9ba;box-shadow:0 10px 24px #1a754214;transform:translateY(-2px)}
+.quicktile span{width:36px;height:36px;border-radius:12px;background:#eaf7ef;color:#168653;display:grid;place-items:center;font-size:18px}
+.activityico{width:38px;height:38px;border-radius:12px;background:#edf7f0;color:#168653;display:grid;place-items:center}
+.productpic{display:grid;place-items:center}.product-placeholder{font-size:0}.product-placeholder:after{content:'□';font-size:25px}
+@media(max-width:760px){.sidebar{width:min(86vw,330px);padding:23px 16px}.main{margin-left:0}.empty-designed{min-height:310px;padding:28px 18px;gap:16px}.empty-art{height:135px;width:150px;flex-basis:150px}.empty-copy{max-width:300px}.empty-copy b{font-size:19px}.empty-copy p{font-size:13px}.quicktiles{gap:12px}.quicktile{min-height:104px}.navitem{min-height:48px;font-size:14px}.navlabel{font-size:10px}}

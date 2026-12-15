@@ -1,0 +1,9 @@
+/* Extracted stylesheet segment 3; order is intentional. */
+/* Motion system */
+.content .card,.content .pagehead,.content .welcome{will-change:transform,opacity}
+.navitem .ico{transition:transform .22s ease,color .22s ease}.navitem:hover .ico{transform:translateX(2px) scale(1.08)}
+.quicktile,.product,.stat,.btn,.iconbtn{will-change:transform}
+.brandmark{animation:rkBrandPulse 4s ease-in-out infinite}
+@keyframes rkBrandPulse{0%,100%{box-shadow:0 7px 16px #20a46435}50%{box-shadow:0 9px 24px #20a46455}}
+.hamb{transition:background .2s,transform .2s}.hamb:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){.brandmark{animation:none!important}}

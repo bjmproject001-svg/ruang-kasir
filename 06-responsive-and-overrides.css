@@ -1,0 +1,2 @@
+/* Extracted stylesheet segment 6; order is intentional. */
+body{font:12px Arial;padding:16px;color:#111}.totalrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #ddd}.final{font-weight:bold;font-size:15px}@media(max-width:700px){#rk-user-control>span{display:none}#rk-user-control select{max-width:94px;padding:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

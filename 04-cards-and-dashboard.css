@@ -1,0 +1,10 @@
+/* Extracted stylesheet segment 4; order is intentional. */
+.hamb{width:44px;height:44px;min-width:44px;display:none;align-items:center;justify-content:center;padding:0;border:1px solid #dce9e2;border-radius:13px;background:#f3f8f5;color:#185b40;box-shadow:0 2px 7px rgba(24,85,50,.06);cursor:pointer}
+.rk-hamb-lines{width:20px;height:16px;display:flex;flex-direction:column;justify-content:space-between}
+.rk-hamb-lines i{display:block;width:20px;height:2.4px;border-radius:5px;background:currentColor;transform-origin:center;transition:transform .22s ease,opacity .18s ease}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:first-child{transform:translateY(6.8px) rotate(45deg)}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:nth-child(2){opacity:0}
+.hamb[aria-expanded="true"] .rk-hamb-lines i:last-child{transform:translateY(-6.8px) rotate(-45deg)}
+@media(max-width:760px){.hamb{display:flex}.sidebar{width:min(86vw,340px);height:100dvh;max-height:100dvh;overflow:hidden}.navscroll{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}.sidebarfoot{flex:0 0 auto}.top-left{display:flex;align-items:center;gap:10px}.topbar{gap:10px}.top-right{gap:7px}.top-right .search{display:none}}
+@media(min-width:761px){.hamb{display:none}}
+@media(prefers-reduced-motion:reduce){.rk-hamb-lines i{transition:none}}
