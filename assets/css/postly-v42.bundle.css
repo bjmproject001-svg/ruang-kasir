@@ -500,3 +500,35 @@ img { max-width: 100%; height: auto; }
 @media (hover: none) { .quicktile:hover, .product:hover, .stat:hover, .btn:hover { transform: none; } }
 @media (max-width: 760px) { .content { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); padding-bottom: max(20px, env(safe-area-inset-bottom)); } .modalback { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+
+/* ===== Postly hotfix: Android/tablet responsive layout ===== */
+/* Some Android browsers report a wider layout viewport than the physical screen.
+   Coarse-pointer devices therefore use the drawer layout even above 760 CSS px. */
+@media (pointer: coarse) and (max-width: 1100px) {
+  .app { width:100% !important; min-width:0 !important; }
+  .main { width:100% !important; min-width:0 !important; margin-left:0 !important; }
+  .sidebar { transform:translateX(-105%); width:min(84vw,320px) !important; height:100dvh; max-height:100dvh; overflow:hidden; }
+  .sidebar.open { transform:translateX(0); }
+  .navscroll { min-height:0; flex:1 1 auto; overflow-y:auto; }
+  .mobileveil.show { display:block; position:fixed; inset:0; background:#102e2066; z-index:19; }
+  .topbar { width:100% !important; min-width:0 !important; min-height:64px !important; height:auto !important; padding:8px 12px !important; gap:8px !important; }
+  .top-left { min-width:0; gap:8px !important; }
+  .hamb { display:inline-flex !important; flex:0 0 44px !important; width:44px !important; height:44px !important; min-width:44px !important; align-items:center !important; justify-content:center !important; visibility:visible !important; }
+  .crumb { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .top-right { min-width:0; gap:6px !important; }
+  .top-right .search { display:none !important; }
+  .content { width:100% !important; max-width:none !important; margin:0 !important; padding:18px 14px 34px !important; }
+  #view { width:100% !important; min-width:0 !important; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+  .dashgrid,.bottomgrid { grid-template-columns:minmax(0,1fr) !important; }
+  .panel,.card { min-width:0; }
+  .chart { max-width:100%; overflow:hidden; }
+  .tablewrap { max-width:100%; overflow-x:auto; }
+}
+@media (max-width:760px) {
+  .app,.main,#view { width:100% !important; min-width:0 !important; }
+  .main { margin-left:0 !important; }
+  .hamb { display:inline-flex !important; visibility:visible !important; }
+  .content { width:100% !important; max-width:none !important; }
+}
